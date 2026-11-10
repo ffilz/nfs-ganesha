@@ -195,6 +195,12 @@ typedef enum protos {
 #define NFS_TCP_ZEROCOPY_MIN_BYTES 32768
 
 /**
+ * Default/max outstanding MSG_ZEROCOPY payload bytes per TCP xprt (1 GiB).
+ * Derived from max NFSv4.1 slots (1024) × default MaxRPCSendBufferSize.
+ */
+#define NFS_TCP_ZEROCOPY_MAX_PENDING (1024u * NFS_DEFAULT_SEND_BUFFER_SIZE)
+
+/**
  * @brief Default Monitoring Port.
  */
 #define MONITORING_PORT 9587
@@ -442,10 +448,16 @@ typedef struct nfs_core_param {
 			uint32_t max_gc;
 		} gss;
 		/** TCP MSG_ZEROCOPY params (Linux). Defaults to enabled with
-		  min bytes of 32K. Settable by Tcp_Zerocopy_Enabled and
-		  Tcp_Zerocopy_Min_Bytes. */
+		  min bytes of 32K. Settable by Tcp_Zerocopy_Enabled,
+		  Tcp_Zerocopy_Min_Bytes, and Tcp_Zerocopy_Max_Pending. */
 		bool tcp_zerocopy_enabled;
 		uint32_t tcp_zerocopy_min_bytes;
+		/** Cap on outstanding ZC payload bytes per TCP xprt.
+		  Bounds kernel-pinned pages until ERRQUEUE completion;
+		  over-cap sends fall back to classic sendmsg. Defaults to
+		  NFS_TCP_ZEROCOPY_MAX_PENDING (1 GiB). 0 = ntirpc default
+		  (64 MiB). */
+		uint32_t tcp_zerocopy_max_pending;
 	} rpc;
 	/** Polling interval for blocked lock polling thread. */
 	int64_t blocked_lock_poller_interval;
