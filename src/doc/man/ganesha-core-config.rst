@@ -440,6 +440,23 @@ Tcp_Zerocopy_Min_Bytes(uint32, range 4096 to 1048576*9, default 32768)
     at startup if it is not already page-aligned.
     This parameter may be updated dynamically with a SIGHUP.
 
+Tcp_Zerocopy_Max_Pending(uint32, range 0 to 1073741824, default 1073741824)
+    Cap on outstanding MSG_ZEROCOPY payload bytes per TCP transport
+    (Linux only). While a zero-copy send is in flight the kernel pins the
+    userspace pages until ERRQUEUE completion; this limit bounds how much
+    pinned memory one connection may hold. Sends that would exceed the cap
+    fall back to classic sendmsg (and increment the socket_zc fallback
+    counter).
+
+    Default and maximum are 1 GiB (max NFSv4.1 slot_table_size × default
+    MaxRPCSendBufferSize). 0 selects the ntirpc default (64 MiB).
+
+    Raise it only if large parallel READs on a single connection hit
+    fallback under load and the host can afford more pinned pages per
+    client. Lower it (or use 0) on memory-constrained nodes or when many
+    concurrent clients each pin a lot of TX pages.
+    This parameter may be updated dynamically with a SIGHUP.
+
 
 Parameters for TCP:
 --------------------------------------------------------------------------------
