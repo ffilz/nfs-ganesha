@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4346f09e_5cd11c6d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-11-29T10:03:20Z",
+      "side": 1,
+      "message": "Kerberos is complex for small use cases, and my network uses Tailscale, so for some time I have been using an identity-aware proxy in front of NFS-Ganesha to translate my Tailscale identity into sec\u003dsys uid/gid for secure-for-my-threat-model NFS access.  Finding that this has worked well, I have incorporated Tailscale identity into my NFS-Ganesha directly.\n\nMy intent in submitting is to get feedback as how I approached, and whether the project might be interested in the code.  I understand if it is not aligned with the project\u0027s direction and appreciate any feedback.\n\nThank you!",
+      "revId": "0e9aca8dbafbdf361fd92051fc559ad60225872e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
