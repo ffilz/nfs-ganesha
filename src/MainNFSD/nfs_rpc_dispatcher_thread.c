@@ -600,6 +600,13 @@ static enum xprt_stat nfs_rpc_dispatch_RDMA(SVCXPRT *xprt)
 	(void)SVC_CONTROL(xprt, SVCSET_XP_UNREF_USER_DATA,
 			  nfs_rpc_unref_user_data);
 
+	/* nfs_rpc_free_user_data() calls
+	 * connection_manager__connection_finished(), which reads the
+	 * (malloc'ed, uninitialised) managed_connection. Initialise it as
+	 * "not managed", same as the TCP path does.
+	 */
+	connection_manager__connection_init(xprt);
+
 	xprt->xp_dispatch.process_cb = nfs_rpc_valid_NFS_RDMA;
 	return SVC_STAT(xprt->xp_parent);
 }
