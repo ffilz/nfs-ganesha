@@ -600,6 +600,15 @@ static enum xprt_stat nfs_rpc_dispatch_RDMA(SVCXPRT *xprt)
 	(void)SVC_CONTROL(xprt, SVCSET_XP_UNREF_USER_DATA,
 			  nfs_rpc_unref_user_data);
 
+	/* Add callback to free xprt user data when the xprt is destroyed.
+	 * TCP child xprts inherit this hook from the listener through
+	 * svc_override_ops(). svc_rdma_ops() takes no listener and sets it
+	 * to NULL, so it must be set here. Otherwise the custom-data
+	 * allocated above is never freed.
+	 */
+	(void)SVC_CONTROL(xprt, SVCSET_XP_FREE_USER_DATA,
+			  nfs_rpc_free_user_data);
+
 	/* nfs_rpc_free_user_data() calls
 	 * connection_manager__connection_finished(), which reads the
 	 * (malloc'ed, uninitialised) managed_connection. Initialise it as
