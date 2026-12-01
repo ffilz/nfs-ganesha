@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70f51cf1_db83a39b",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 6
+      },
+      "lineNbr": 542,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-01T21:16:00Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tnfs_core_param, rpc.tcp_zerocopy_enabled),\n    - \t\t\tNFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,\n→ to be replaced with:\n    + \t\t       nfs_core_param, rpc.tcp_zerocopy_enabled),\n    + \t\t       NFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,",
+      "revId": "0e5e2ac738d29c9e0db0b63305ad375a7202f7b3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
