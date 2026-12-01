@@ -16,6 +16,40 @@
       "message": "I added fanotify support for VFS in response to this comment on a previous change, which noted that on other FSAL Ganesha uses upcalls to invalidate the cache:\n\nhttps://review.gerrithub.io/c/ffilz/nfs-ganesha/+/1255431/comments/4621251b_561e9ac7\n\nOf the *notify options, fanotify has the better API for Ganesha\u0027s purposes and has been available since Linux 5.13.",
       "revId": "440086d6c95133fb2885f2b71e8b1d01b41e103e",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ecc6ab8f_251d1326",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-01T00:21:33Z",
+      "side": 1,
+      "message": "Nice, thanks for this contribution.",
+      "revId": "440086d6c95133fb2885f2b71e8b1d01b41e103e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9450c87c_e72095d4",
+        "filename": "src/doc/man/ganesha-xfs-config.rst",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-01T00:21:33Z",
+      "side": 1,
+      "message": "Another reason to deprecate FSAL_XFS...",
+      "revId": "440086d6c95133fb2885f2b71e8b1d01b41e103e",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
