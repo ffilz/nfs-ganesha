@@ -100,7 +100,9 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 	/* Return code from Ceph */
 	int rc;
 	/* temp filehandle */
-	struct rgw_file_handle *rgw_fh;
+	struct rgw_file_handle *rgw_fh = NULL;
+	/* temp bucket dir handle (only valid when global_dir != NULL) */
+	struct rgw_file_handle *rgw_dh = NULL;
 	/* bucket name */
 	const char *bucket_name = NULL;
 	/* global directory */
@@ -108,27 +110,45 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 
 	*pub_handle = NULL;
 
-	/* pattern like "bucket_name/" or "bucket_name/dir/" should be avoid */
-	if (strcmp(path, "/") && !strcmp((path + strlen(path) - 1), "/")) {
+	if (path == NULL || *path == '\0') {
 		status.major = ERR_FSAL_INVAL;
 		return status;
 	}
 
-	/* should only be "/" or "bucket_name" or "bucket_name/dir "*/
-	if (strcmp(path, "/") && strchr(path, '/') &&
-	    (strchr(path, '/') - path) > 1) {
-		/* case : "bucket_name/dir" */
-		char *cp_path = strdup(path);
+	/* pattern like "bucket_name/" or
+	 * "bucket_name/dir/" should be rejected
+	*/
+	if (strcmp(path, "/") && path[strlen(path) - 1] == '/') {
+		status.major = ERR_FSAL_INVAL;
+		return status;
+	}
 
-		bucket_name = strsep(&cp_path, "/");
-		global_dir = path + strlen(bucket_name) + 1;
-	} else if (strcmp(path, "/") && strchr(path, '/') &&
-		   (strchr(path, '/') - path) == 0) {
-		/* case : "/bucket_name" */
-		bucket_name = path + 1;
-	} else {
-		/* case : "/" or "bucket_name" */
+	/* path should only be "/" or "bucket_name"
+	 * or "bucket_name/dir" or "/bucket_name"
+	*/
+	if (strcmp(path, "/") == 0) {
 		bucket_name = path;
+		/* global_dir stays NULL */
+	} else if (path[0] == '/') {
+		/* case: "/bucket_name" */
+		bucket_name = path + 1;
+		/* global_dir stays NULL */
+	} else {
+		/* case: "bucket_name" or "bucket_name/dir" */
+		const char *slash = strchr(path, '/');
+
+		if (slash == NULL) {
+			bucket_name = path;
+			/* global_dir stays NULL */
+		} else {
+			bucket_name = path;
+			global_dir = slash + 1;
+			/* reject paths with more than one '/' (e.g. "a/b/c") */
+			if (strchr(global_dir, '/') != NULL) {
+				status.major = ERR_FSAL_INVAL;
+				return status;
+			}
+		}
 	}
 
 	/* XXX in FSAL_CEPH, the equivalent code here looks for path == "/"
@@ -151,7 +171,6 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 #endif
 	if (global_dir != NULL) {
 		/* search fh of bucket */
-		struct rgw_file_handle *rgw_dh;
 
 		rc = rgw_lookup(export->rgw_fs, export->rgw_fs->root_fh,
 				bucket_name, &rgw_dh, NULL, 0,
@@ -163,11 +182,20 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 		rc = rgw_lookup(export->rgw_fs, rgw_dh, global_dir, &rgw_fh,
 				NULL, 0,
 				RGW_LOOKUP_FLAG_RCB /* XXX why RCB? */);
-		if (rc < 0)
+		if (rc < 0) {
+			/* first rgw_lookup took a ref on rgw_dh; release */
+			(void)rgw_fh_rele(export->rgw_fs, rgw_dh, 0);
+			rgw_dh = NULL;
 			return rgw2fsal_error(rc);
+		}
 		if (rgw_fh->fh_type == RGW_FS_TYPE_FILE) {
 			/* only directory can be an global fh */
 			status.major = ERR_FSAL_INVAL;
+			/* release refs from both rgw_lookup calls */
+			(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
+			(void)rgw_fh_rele(export->rgw_fs, rgw_dh, 0);
+			rgw_fh = NULL;
+			rgw_dh = NULL;
 			return status;
 		}
 	}
@@ -177,12 +205,23 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 		rc = rgw_getattr(export->rgw_fs, export->rgw_fs->root_fh, &st,
 				 RGW_GETATTR_FLAG_NONE);
 		if (rc < 0) {
+			/* if rgw_fh is not root_fh, bucket lookup took a ref */
+			if (rgw_fh != NULL &&
+			    rgw_fh != export->rgw_fs->root_fh) {
+				(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
+				rgw_fh = NULL;
+			}
 			return rgw2fsal_error(rc);
 		}
 	} else {
 		rc = rgw_getattr(export->rgw_fs, rgw_fh, &st,
 				 RGW_GETATTR_FLAG_NONE);
 		if (rc < 0) {
+			/* both rgw_lookup calls took refs; release both */
+			(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
+			(void)rgw_fh_rele(export->rgw_fs, rgw_dh, 0);
+			rgw_fh = NULL;
+			rgw_dh = NULL;
 			return rgw2fsal_error(rc);
 		}
 	}
@@ -194,10 +233,24 @@ static fsal_status_t lookup_path(struct fsal_export *export_pub,
 	rc = rgw_getattr(export->rgw_fs, export->rgw_fs->root_fh, &st_root,
 			 RGW_GETATTR_FLAG_NONE);
 	if (rc < 0) {
+		/* release refs held so far */
+		if (rgw_fh != NULL && rgw_fh != export->rgw_fs->root_fh)
+			(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
+		if (rgw_dh != NULL)
+			(void)rgw_fh_rele(export->rgw_fs, rgw_dh, 0);
+		rgw_fh = NULL;
+		rgw_dh = NULL;
 		return rgw2fsal_error(rc);
 	}
 	st.st_dev = st_root.st_dev;
 #endif
+
+	/* rgw_dh is no longer needed; release its ref (rgw_fh ref transfers
+	 * to construct_handle below) */
+	if (rgw_dh != NULL) {
+		(void)rgw_fh_rele(export->rgw_fs, rgw_dh, 0);
+		rgw_dh = NULL;
+	}
 	(void)construct_handle(export, rgw_fh, &st, &handle);
 
 	*pub_handle = &handle->handle;
@@ -285,8 +338,11 @@ static fsal_status_t create_handle(struct fsal_export *export_pub,
 		return rgw2fsal_error(-ESTALE);
 
 	rc = rgw_getattr(export->rgw_fs, rgw_fh, &st, RGW_GETATTR_FLAG_NONE);
-	if (rc < 0)
+	if (rc < 0) {
+		/* lookup_handle took a ref; release before returning */
+		(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
 		return rgw2fsal_error(rc);
+	}
 
 	(void)construct_handle(export, rgw_fh, &st, &handle);
 
