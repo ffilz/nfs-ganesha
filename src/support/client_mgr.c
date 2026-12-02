@@ -342,7 +342,7 @@ static inline bool client_is_connected(struct gsh_client *cl_node)
 
 	/* Atomic read of last_update timestamp */
 	last_sec = (time_t)atomic_fetch_uint64_t(
-			(uint64_t *)&cl_node->last_update.tv_sec);
+		(uint64_t *)&cl_node->last_update.tv_sec);
 
 	elapsed = now.tv_sec - last_sec;
 
@@ -1328,7 +1328,8 @@ static bool grpc_cltmgr_get_version_io(const char *ipaddr,
 		goto out;
 	}
 
-	if (ip_str_to_sockaddr(COMPONENT_GRPC, (char *)ipaddr, &sockaddr) != 0) {
+	if (ip_str_to_sockaddr(COMPONENT_GRPC, (char *)ipaddr, &sockaddr) !=
+	    0) {
 		*success = false;
 		errormsg = "can't decode client address";
 		goto out;
@@ -2056,6 +2057,28 @@ found:
 	return cli;
 }
 
+/* clang-format off */
+#define FINISH_CLIENT(TYPE, STR)					 \
+	do {								 \
+		cli->type = TYPE;					 \
+									 \
+		if (cli->type == NETWORK_CLIENT) {			 \
+			/* Standardize string form */			 \
+			cli->str = cidr_to_str(cli->cidr, mem_comp);	 \
+		} else {						 \
+			cli->str = gsh_strdup(STR, mem_comp);		 \
+		}							 \
+									 \
+		if (cle_filler != NULL)					 \
+			cle_filler(cli, private_data);			 \
+		else							 \
+			LogMidDebug_ClientListEntry(component, "", cli); \
+									 \
+		glist_add_tail(client_list, &cli->cle_list);		 \
+		cli = NULL;						 \
+	} while (0)
+/* clang-format on */
+
 /**
  * @brief Expand the client name token into one or more client entries
  *
@@ -2097,8 +2120,7 @@ int add_client(enum log_components component, struct glist_head *client_list,
 				  "Duplicate client entry found: %s",
 				  client_tok);
 		err_type->exists = true;
-		errcnt++;
-		goto exit;
+		return 1;
 	}
 
 	if (cle_allocator == NULL)
@@ -2109,11 +2131,12 @@ int add_client(enum log_components component, struct glist_head *client_list,
 	cli->cidr = NULL;
 	cli->mem_comp = mem_comp;
 	glist_init(&cli->cle_list);
+
 	switch (type_hint) {
 	case TERM_V4_ANY:
-		cli->type = MATCH_ANY_CLIENT;
-		cli->str = gsh_strdup("*", mem_comp);
+		FINISH_CLIENT(MATCH_ANY_CLIENT, "*");
 		break;
+
 	case TERM_NETGROUP:
 		if (strlen(client_tok) > MAXHOSTNAMELEN) {
 			config_proc_error(cnode, err_type,
@@ -2121,11 +2144,12 @@ int add_client(enum log_components component, struct glist_head *client_list,
 					  client_tok);
 			err_type->invalid = true;
 			errcnt++;
-			goto out;
+			break;
 		}
-		cli->str = gsh_strdup(client_tok + 1, mem_comp);
-		cli->type = NETGROUP_CLIENT;
+
+		FINISH_CLIENT(NETGROUP_CLIENT, client_tok + 1);
 		break;
+
 	case TERM_V4CIDR:
 	case TERM_V6CIDR:
 	case TERM_V4ADDR:
@@ -2160,13 +2184,16 @@ int add_client(enum log_components component, struct glist_head *client_list,
 			default:
 				break;
 			}
+
 			err_type->invalid = true;
 			errcnt++;
-			goto out;
+			break;
 		}
+
 		cli->cidr = cidr;
-		cli->type = NETWORK_CLIENT;
+		FINISH_CLIENT(NETWORK_CLIENT, NULL);
 		break;
+
 	case TERM_REGEX:
 		if (strlen(client_tok) > MAXHOSTNAMELEN) {
 			config_proc_error(cnode, err_type,
@@ -2174,11 +2201,12 @@ int add_client(enum log_components component, struct glist_head *client_list,
 					  client_tok);
 			err_type->invalid = true;
 			errcnt++;
-			goto out;
+			break;
 		}
-		cli->str = gsh_strdup(client_tok, mem_comp);
-		cli->type = WILDCARDHOST_CLIENT;
+
+		FINISH_CLIENT(WILDCARDHOST_CLIENT, client_tok);
 		break;
+
 	case TERM_TOKEN: /* only dns names now. */
 		rc = gsh_getaddrinfo(client_tok, NULL, NULL, &info,
 				     nfs_param.core_param.enable_AUTHSTATS);
@@ -2214,9 +2242,10 @@ int add_client(enum log_components component, struct glist_head *client_list,
 					    memcmp(&infoaddr, &in_addr_last,
 						   sizeof(struct in_addr)) == 0)
 						continue;
+
 					cli->cidr = cidr_from_inaddr(&infoaddr,
 								     mem_comp);
-					cli->type = NETWORK_CLIENT;
+					FINISH_CLIENT(NETWORK_CLIENT, NULL);
 					ap_last = ap;
 					in_addr_last = infoaddr;
 
@@ -2234,60 +2263,38 @@ int add_client(enum log_components component, struct glist_head *client_list,
 					    !memcmp(&infoaddr, &in6_addr_last,
 						    sizeof(struct in6_addr)))
 						continue;
+
 					/* IPv6 address */
 					cli->cidr = cidr_from_in6addr(&infoaddr,
 								      mem_comp);
-					cli->type = NETWORK_CLIENT;
+					FINISH_CLIENT(NETWORK_CLIENT, NULL);
 					ap_last = ap;
 					in6_addr_last = infoaddr;
 				} else {
 					continue;
 				}
-
-				if (cle_filler != NULL)
-					cle_filler(cli, private_data);
-				else
-					LogMidDebug_ClientListEntry(component,
-								    "", cli);
-
-				glist_add_tail(client_list, &cli->cle_list);
-				cli = NULL; /* let go of it */
 			}
 			freeaddrinfo(info);
-			goto out;
+			break;
 		} else {
 			config_proc_error(cnode, err_type,
 					  "Client (%s) not found because %s",
 					  client_tok, gai_strerror(rc));
 			err_type->bogus = true;
 			errcnt++;
+			break;
 		}
-		break;
+
 	default:
 		config_proc_error(cnode, err_type,
 				  "Expected a client, got a %s for (%s)",
 				  config_term_desc(type_hint), client_tok);
 		err_type->bogus = true;
 		errcnt++;
-		goto out;
+		break;
 	}
 
-	if (cli->type == NETWORK_CLIENT) {
-		/* Standardize string form */
-		cli->str = cidr_to_str(cli->cidr, mem_comp);
-	}
-
-	if (cle_filler != NULL)
-		cle_filler(cli, private_data);
-	else
-		LogMidDebug_ClientListEntry(component, "", cli);
-
-	glist_add_tail(client_list, &cli->cle_list);
-	cli = NULL;
-out:
 	gsh_free(cli, mem_comp);
-
-exit:
 	return errcnt;
 }
 
