@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5b25c584_49e23376",
+        "filename": "src/MainNFSD/nfs_worker_thread.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 783,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7c2aac6c_8c260653",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "82b2f617_1d74a09e",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-13T17:30:04Z",
       "side": 1,
       "message": "WARNING: line length of 81 exceeds 80 columns\n+\t * so latency includes SVC_RECV/decode and matches now_mono() resolution.",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b68b7f7a_900715e4",
+        "filename": "src/MainNFSD/nfs_worker_thread.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1111,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "82b2f617_1d74a09e",
       "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -52,6 +88,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e48a2fb6_5678555c",
+        "filename": "src/Protocols/NFS/nfs4_Compound.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 978,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0fac0770_a0c6776a",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c9bf96fe_18162a99",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-11-13T17:30:04Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t    \"export\", po::value\u003cuint16_t\u003e(),\n    - \t\t\t    \"id of export on which to operate (must exist)\");\n    - \t\t\t\t\t   \"ganesha debug level\");\n→ to be replaced with:\n    + \t\t\t\"export\", po::value\u003cuint16_t\u003e(),\n    + \t\t\t\"id of export on which to operate (must exist)\");\n    + \t\t\t\t   \"ganesha debug level\");",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "797944d4_d18949c9",
+        "filename": "src/gtest/fsal_api/test_close2_latency.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 273,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c9bf96fe_18162a99",
       "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -103,6 +175,42 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3e49d1f_5faeff23",
+        "filename": "src/support/io_stages.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e37d98f0_1a6f3ed5",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8198a709_ef950e68",
+        "filename": "src/support/io_stages.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b5b2e72d_b8e8c7e8",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "22e78696_59e13f02",
@@ -120,6 +228,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6eb68b56_fd35487a",
+        "filename": "src/support/io_stages.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "22e78696_59e13f02",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2b59aefd_87d65a9f",
@@ -133,6 +259,24 @@
       "writtenOn": "2026-11-13T17:30:04Z",
       "side": 1,
       "message": "WARNING: line length of 82 exceeds 80 columns\n+\t/* T11: reply flush complete (survives nfs_request free via ioq cookie) */",
+      "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3722776a_fc8519d4",
+        "filename": "src/support/server_stats.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1320,
+      "author": {
+        "id": 1011300
+      },
+      "writtenOn": "2026-12-02T19:11:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2b59aefd_87d65a9f",
       "revId": "5ec4eec5411de8e2b36ff22c992d5a7eeaa8a39d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
