@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4805c833_02a2ee52",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-02T20:10:00Z",
+      "side": 1,
+      "message": "Superceded by https://review.gerrithub.io/c/ffilz/nfs-ganesha/+/1264065?usp\u003dsearch\n\nTo fix the issue with missing cli-\u003estr, it was easier to change the flow and actually get rid of all the goto and only use break. Each client entry is finished with a macro invocation as it is generated, including each entry emitted for a DNS lookup.\n\nThat fixup eliminated the code bug fixed here by being explicit with break.",
+      "revId": "20486fef2bb2f2733209aad8f4ca875609b5d42c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d3433577_7b9187d7",
         "filename": "src/support/client_mgr.c",
         "patchSetId": 1
