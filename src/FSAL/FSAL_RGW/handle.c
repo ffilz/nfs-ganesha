@@ -98,8 +98,11 @@ static fsal_status_t lookup_int(struct fsal_obj_handle *dir_hdl,
 		return rgw2fsal_error(rc);
 
 	rc = rgw_getattr(export->rgw_fs, rgw_fh, &st, RGW_GETATTR_FLAG_NONE);
-	if (rc < 0)
+	if (rc < 0) {
+		/* rgw_lookup took a ref; release before returning */
+		(void)rgw_fh_rele(export->rgw_fs, rgw_fh, 0);
 		return rgw2fsal_error(rc);
+	}
 
 	(void)construct_handle(export, rgw_fh, &st, &obj);
 
