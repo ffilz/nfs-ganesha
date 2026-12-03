@@ -33,6 +33,23 @@
       "message": "Please resolve the clang-format issues..",
       "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12cc2177_9ce70fdc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T19:37:44Z",
+      "side": 1,
+      "message": "Also, why only report a config error on DBUS add?\n\nIf this really is a problem, shouldn\u0027t we do more that issue a LogWarn on startup config or SIGHUP?",
+      "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
