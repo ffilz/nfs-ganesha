@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b001e0b7_a64b7bce",
+        "filename": "src/support/export_mgr.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tif (conf_errs.buf !\u003d NULL \u0026\u0026\n    - \t\t\t    conf_errs.buf[0] !\u003d \u0027\\0\u0027) {\n→ to be replaced with:\n    + \t\t\tif (conf_errs.buf !\u003d NULL \u0026\u0026 conf_errs.buf[0] !\u003d \u0027\\0\u0027) {",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7975099b_8e80f579",
+        "filename": "src/support/export_mgr.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1888,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tif (conf_errs.buf !\u003d NULL \u0026\u0026\n    - \t\t\t    conf_errs.buf[0] !\u003d \u0027\\0\u0027) {\n→ to be replaced with:\n    + \t\t\tif (conf_errs.buf !\u003d NULL \u0026\u0026 conf_errs.buf[0] !\u003d \u0027\\0\u0027) {",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b93147ec_88322d6d",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3581,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t     const char *curr_path,\n    - \t\t\t\t     void *node,\n→ to be replaced with:\n    + \t\t\t\t     const char *curr_path, void *node,",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3be9331d_8bca6381",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3594,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\tother_exp \u003d glist_entry(glist, struct gsh_export,\n    - \t\t\t\t\texp_root_list);\n→ to be replaced with:\n    + \t\tother_exp \u003d\n    + \t\t\tglist_entry(glist, struct gsh_export, exp_root_list);",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9d51d95_0974da5e",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3617,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\texport-\u003eexport_id,\n    - \t\t\t\tcurr_path,\n    - \t\t\t\tother_exp-\u003eexport_id,\n    - \t\t\t\tref_other_path-\u003egr_val,\n→ to be replaced with:\n    + \t\t\t\texport-\u003eexport_id, curr_path,\n    + \t\t\t\tother_exp-\u003eexport_id, ref_other_path-\u003egr_val,",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "869aa40c_50c450a0",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3630,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-03T14:14:35Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t\texport-\u003eexport_id,\n    - \t\t\t\t\tcurr_path,\n    - \t\t\t\t\tref_other_path-\u003egr_val,\n    - \t\t\t\t\tobj-\u003efileid);\n→ to be replaced with:\n    + \t\t\t\t\texport-\u003eexport_id, curr_path,\n    + \t\t\t\t\tref_other_path-\u003egr_val, obj-\u003efileid);",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
