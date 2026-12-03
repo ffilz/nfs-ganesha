@@ -204,6 +204,11 @@ Path (required)
     access the first export configured. To access other exports the
     Tag option would need to be used.
 
+    Exports with different Path values must not resolve to the same
+    directory (for example, two paths that are bind mounts of the same
+    directory). Such an export is rejected unless the core option
+    Allow_Shared_Export_Root is set true.
+
     This option is NOT dynamically updateable since it fundamentally changes
     the export. To change the path exported, export_id should be changed also.
 
