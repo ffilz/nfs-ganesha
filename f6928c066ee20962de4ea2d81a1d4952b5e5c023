@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "accf55a1_9dae3291",
+        "filename": "src/FSAL/FSAL_RGW/export.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T23:44:52Z",
+      "side": 1,
+      "message": "Just unconditionally assign bucket_name \u003d path;\n\nAnd then if (slash !\u003d NULL) {",
+      "revId": "f6928c066ee20962de4ea2d81a1d4952b5e5c023",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
