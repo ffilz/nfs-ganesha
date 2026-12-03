@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62b23490_cfbbb2f4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T19:35:21Z",
+      "side": 1,
+      "message": "We\u0027re not supposed to allow symlinks in the export path, is that broken.\n\nThat said, bind mounts are a possibility. I\u0027m still unclear what exactly the problem is with them, but maybe OK.\n\nWhat other path resolution issues?\n\nThis may need more commenting/documentation. Maybe add something to the exports man page.",
+      "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aac9dfb9_cd49a1ff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T19:35:21Z",
+      "side": 1,
+      "message": "Please resolve the clang-format issues..",
+      "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}

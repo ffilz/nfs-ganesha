@@ -88,6 +88,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b1cec1f3_22bb704d",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3617,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T19:35:21Z",
+      "side": 1,
+      "message": "Please don\u0027t break strings (they are allowed to exceed 80 columns), and please fix clang-format issues.",
+      "parentUuid": "c9d51d95_0974da5e",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "869aa40c_50c450a0",
         "filename": "src/support/exports.c",
         "patchSetId": 1
@@ -99,6 +117,24 @@
       "writtenOn": "2026-12-03T14:14:35Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t\texport-\u003eexport_id,\n    - \t\t\t\t\tcurr_path,\n    - \t\t\t\t\tref_other_path-\u003egr_val,\n    - \t\t\t\t\tobj-\u003efileid);\n→ to be replaced with:\n    + \t\t\t\t\texport-\u003eexport_id, curr_path,\n    + \t\t\t\t\tref_other_path-\u003egr_val, obj-\u003efileid);",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7af71a0_aa25c230",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3630,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-03T19:35:21Z",
+      "side": 1,
+      "message": "Please don\u0027t break strings (they are allowed to exceed 80 columns), and please fix clang-format issues.",
+      "parentUuid": "869aa40c_50c450a0",
       "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
