@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "21d55f33_e71a5e11",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-03T08:46:48Z",
+      "side": 1,
+      "message": "There are redundant entries which need to be removed.\nEntries document should have been part of manage and not socket_zerocopy.md",
+      "revId": "025e26214d5b71c020d7917833a6d207022c7922",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aacfa616_e1230a33",
+        "filename": "src/doc/socket_zerocopy.md",
+        "patchSetId": 7
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-03T08:46:48Z",
+      "side": 1,
+      "message": "I don\u0027t see anywhere this HAVE_SO_ZEROCOPY is getting used in make and make. Can you please explain this.",
+      "revId": "025e26214d5b71c020d7917833a6d207022c7922",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7dcb060_0d127b3e",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 7
+      },
+      "lineNbr": 579,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-03T08:46:48Z",
+      "side": 1,
+      "message": "there is already an exiting config item used for enabling/disabling the zero_copy in tcp socket. Tcp_Zerocopy_Enabled. Enable_Socket_Zerocopy seems to be redundant.",
+      "revId": "025e26214d5b71c020d7917833a6d207022c7922",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dda26958_5c6c0c87",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 7
+      },
+      "lineNbr": 581,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-03T08:46:48Z",
+      "side": 1,
+      "message": "there is already an exiting config item used for setting the same, \"Tcp_Zerocopy_Min_Bytes\".\nso the current field Socket_Zerocopy_Threshold also seems to be redundant",
+      "revId": "025e26214d5b71c020d7917833a6d207022c7922",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a5f7add_3e07a83b",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 7
+      },
+      "lineNbr": 583,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-03T08:46:48Z",
+      "side": 1,
+      "message": "max value of this filed cannot be UINT32_MAX, because nfs-ganesha has limitation of slots, rsize and wsize, so there should be max limit which should have been derived from it",
+      "revId": "025e26214d5b71c020d7917833a6d207022c7922",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
