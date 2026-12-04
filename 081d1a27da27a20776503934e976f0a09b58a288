@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6ace97fb_57438434",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1345,
+      "author": {
+        "id": 1040079
+      },
+      "writtenOn": "2026-12-04T15:16:16Z",
+      "side": 1,
+      "message": "I kept `posix_memalign` here because `gsh_malloc_aligned` calls `abort()` on allocation failure. For this per-request buffer, I want `ENOMEM` to fail just the READ or WRITE. Patch set 2 calls `gsh_alloc_account` after a successful allocation and frees the buffer with `gsh_free`, both under `MEM_COMP_FSAL`. Would that work here?",
+      "parentUuid": "7e26370d_368d6491",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d40059a6_18621cf3",
         "filename": "src/doc/man/ganesha-vfs-config.rst",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-03T23:38:43Z",
       "side": 1,
       "message": "Need to also add this (just the option, not the description) to src/config_samples/config.txt",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65d453ab_42a4c830",
+        "filename": "src/doc/man/ganesha-vfs-config.rst",
+        "patchSetId": 1
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1040079
+      },
+      "writtenOn": "2026-12-04T15:16:16Z",
+      "side": 1,
+      "message": "Added `ODirect(bool, default false)` under `VFS` in `src/config_samples/config.txt` in patch set 2.",
+      "parentUuid": "d40059a6_18621cf3",
       "revId": "081d1a27da27a20776503934e976f0a09b58a288",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
