@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cb4a0bb4_591e1d0d",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1345,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-04T22:26:11Z",
+      "side": 1,
+      "message": "So one reason we decided to go with abort() on allocation failure is that the server is going to be very unstable if very low on memory and we tried to deal with the failed allocation. To some extent, all you\u0027re doing is pushing off the abort to some other allocation.\n\nWhat is a better solution is throttling including use of QoS so we aren\u0027t trying to processes so many I/Os that we run out of memory allocating buffers.",
+      "parentUuid": "6ace97fb_57438434",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d40059a6_18621cf3",
         "filename": "src/doc/man/ganesha-vfs-config.rst",
         "patchSetId": 1
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "Added `ODirect(bool, default false)` under `VFS` in `src/config_samples/config.txt` in patch set 2.",
       "parentUuid": "d40059a6_18621cf3",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d71aed82_e36aecda",
+        "filename": "src/doc/man/ganesha-vfs-config.rst",
+        "patchSetId": 1
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-04T22:26:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "65d453ab_42a4c830",
       "revId": "081d1a27da27a20776503934e976f0a09b58a288",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
