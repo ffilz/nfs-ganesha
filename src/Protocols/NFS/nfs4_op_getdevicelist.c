@@ -68,7 +68,7 @@ static bool cb(void *opaque, uint64_t id)
 {
 	struct cb_data *data = (struct cb_data *)opaque;
 
-	if (data->count > data->max)
+	if (data->count >= data->max)
 		return false;
 
 	*((uint64_t *)data->buffer[data->count]) = data->swexport;
@@ -129,6 +129,12 @@ enum nfs_req_result nfs4_op_getdevicelist(struct nfs_argop4 *op,
 	if (nfs_status != NFS4_OK)
 		goto out;
 
+	/* RFC 8881 18.41.3: gdla_maxdevices of zero is invalid */
+	if (arg_GETDEVICELIST4->gdla_maxdevices == 0) {
+		nfs_status = NFS4ERR_INVAL;
+		goto out;
+	}
+
 	memset(&res, 0, sizeof(struct fsal_getdevicelist_res));
 
 	res.cookie = arg_GETDEVICELIST4->gdla_cookie;
@@ -136,7 +142,9 @@ enum nfs_req_result nfs4_op_getdevicelist(struct nfs_argop4 *op,
 	       NFS4_VERIFIER_SIZE);
 
 	cb_opaque.count = 0;
-	cb_opaque.max = 32;
+	cb_opaque.max = arg_GETDEVICELIST4->gdla_maxdevices < 32
+				? arg_GETDEVICELIST4->gdla_maxdevices
+				: 32;
 	cb_opaque.swexport = nfs_htonl64(op_ctx->ctx_export->export_id);
 
 	resok->gdlr_deviceid_list.gdlr_deviceid_list_val =
