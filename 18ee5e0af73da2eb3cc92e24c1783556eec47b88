@@ -16,6 +16,24 @@
       "message": "I stumbled upon this issue while adding RDMA support to PyNFS:\n\nhttps://github.com/RidaShamasneh/pynfs/pull/1\n\nI added six RDMA I/O tests, and one of them failed:\n./testserver.py --rdma --maketree -v --minorversion\u003d1 10.9.9.1:/export --hidepass rdmaio\n\nRDMAIO1–4 (passed): Write and read back 1 KiB, 4 KiB, 64 KiB, and 1 MiB, then verify the data matches.\nRDMAIO5 (failed): Test 17 transfer sizes ranging from 1 byte to 8000 bytes around the inline thresholds (511–513, 1023–1025, 4095–4097, etc.). The test failed on the very first case: a 1-byte transfer.\nRDMAIO6 (passed): Write 4 KiB at unaligned offsets (1, 3, 4095, 4097, and 10000) and verify the data by reading it back.\n\nAll six tests passed over TCP.\n\nAfter applying this fix, all six tests now pass over RDMA as well.\n\nPlease note that I am currently working with the PyNFS maintainers to add RDMA support. It would be greatly appreciated if you could try it on your side as well and share how it behaves in your environment. You can probably check out my RDMA branch from the PyNFS repository and test it against the Ganesha next branch.",
       "revId": "18ee5e0af73da2eb3cc92e24c1783556eec47b88",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a2cb2d7_f1106bf0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040217
+      },
+      "writtenOn": "2026-12-05T12:51:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ae1f7f3_1710103f",
+      "revId": "18ee5e0af73da2eb3cc92e24c1783556eec47b88",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
