@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a0cdf27b_f265270d",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1345,
+      "author": {
+        "id": 1040079
+      },
+      "writtenOn": "2026-12-05T09:28:19Z",
+      "side": 1,
+      "message": "I agree that throttling is the right way to prevent memory pressure, and returning `ENOMEM` here won’t save the server if it’s already out of memory. My concern is that failing to allocate one large buffer doesn’t necessarily mean the daemon can’t continue serving other requests.\n\nThis buffer belongs to a single READ or WRITE and is allocated before the filesystem I/O. If allocation fails, we can clean up and return an error for that request. Calling `abort()` would also interrupt unrelated clients.\n\nWould you be OK with keeping `posix_memalign` here, with `gsh_alloc_account` and `gsh_free` for memory accounting, and discussing a separate limit on the total memory used by these buffers?",
+      "parentUuid": "cb4a0bb4_591e1d0d",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d40059a6_18621cf3",
         "filename": "src/doc/man/ganesha-vfs-config.rst",
         "patchSetId": 1
