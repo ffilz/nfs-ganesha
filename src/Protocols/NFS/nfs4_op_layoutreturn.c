@@ -607,8 +607,10 @@ nfsstat4 nfs4_return_one_state(struct fsal_obj_handle *obj,
 					goto out;
 				}
 			} else {
-				g->sls_segment = pnfs_segment_difference(
-					&spec_segment, &g->sls_segment);
+				/* Keep what is held minus what is returned */
+				g->sls_segment =
+					pnfs_segment_difference(&g->sls_segment,
+								&spec_segment);
 			}
 		}
 

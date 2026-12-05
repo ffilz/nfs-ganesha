@@ -141,50 +141,43 @@ static inline struct pnfs_segment
 pnfs_segment_difference(const struct pnfs_segment *minuend,
 			const struct pnfs_segment *subtrahend)
 {
-	if (!(minuend->io_mode & subtrahend->io_mode)) {
+	struct pnfs_segment difference = *minuend;
+	uint64_t sub_end;
+
+	if (!pnfs_segments_overlap(minuend, subtrahend))
 		return *minuend;
-	} else if (pnfs_segment_contains(subtrahend, minuend)) {
-		struct pnfs_segment null = { .io_mode = minuend->io_mode,
-					     .offset = 0,
-					     .length = 0 };
-		return null;
-	} else if (!(pnfs_segments_overlap(minuend, subtrahend))) {
-		return *minuend;
-	} else if (minuend->offset <= subtrahend->offset) {
-		if (minuend->length == NFS4_UINT64_MAX) {
-			if (subtrahend->length == NFS4_UINT64_MAX) {
-				struct pnfs_segment difference = {
-					.io_mode = minuend->io_mode,
-					.offset = minuend->offset,
-					.length = (subtrahend->offset -
-						   minuend->offset)
-				};
-				return difference;
-			} else {
-				return *minuend;
-			}
-		} else {
-			if ((minuend->length + minuend->offset) >
-			    (subtrahend->length + subtrahend->offset)) {
-				return *minuend;
-			} else {
-				struct pnfs_segment difference = {
-					.io_mode = minuend->io_mode,
-					.offset = minuend->offset,
-					.length = (minuend->offset -
-						   subtrahend->offset)
-				};
-				return difference;
-			}
-		}
-	} else {
-		struct pnfs_segment difference = {
-			.io_mode = minuend->io_mode,
-			.offset = subtrahend->offset + subtrahend->length - 1,
-			.length = minuend->length
-		};
+
+	if (pnfs_segment_contains(subtrahend, minuend)) {
+		difference.offset = 0;
+		difference.length = 0;
 		return difference;
 	}
+
+	if (minuend->offset < subtrahend->offset) {
+		/* The head of the minuend survives. If the minuend also
+		 * extends past the subtrahend, the minuend would have to be
+		 * split, so keep the minuend whole, as the function comment
+		 * says.
+		 */
+		if (subtrahend->length != NFS4_UINT64_MAX &&
+		    (minuend->length == NFS4_UINT64_MAX ||
+		     minuend->offset + minuend->length >
+			     subtrahend->offset + subtrahend->length))
+			return *minuend;
+
+		difference.length = subtrahend->offset - minuend->offset;
+		return difference;
+	}
+
+	/* The subtrahend starts at or before the minuend and does not
+	 * contain the minuend, so the subtrahend ends inside the minuend.
+	 * The tail of the minuend survives.
+	 */
+	sub_end = subtrahend->offset + subtrahend->length;
+	difference.offset = sub_end;
+	if (minuend->length != NFS4_UINT64_MAX)
+		difference.length = minuend->offset + minuend->length - sub_end;
+	return difference;
 }
 
 /******************************************************
