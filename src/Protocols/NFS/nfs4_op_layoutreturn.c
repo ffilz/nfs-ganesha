@@ -49,6 +49,7 @@
 #include "pnfs_utils.h"
 #include "sal_data.h"
 #include "sal_functions.h"
+#include "export_mgr.h"
 
 /**
  *
@@ -126,6 +127,14 @@ enum nfs_req_result nfs4_op_layoutreturn(struct nfs_argop4 *op,
 		return NFS_REQ_ERROR;
 	}
 
+	/* RFC 8881 18.44.3: reclaim is only valid for LAYOUTRETURN4_FILE */
+	if (arg_LAYOUTRETURN4->lora_reclaim &&
+	    arg_LAYOUTRETURN4->lora_layoutreturn.lr_returntype !=
+		    LAYOUTRETURN4_FILE) {
+		res_LAYOUTRETURN4->lorr_status = NFS4ERR_INVAL;
+		return NFS_REQ_ERROR;
+	}
+
 	switch (arg_LAYOUTRETURN4->lora_layoutreturn.lr_returntype) {
 	case LAYOUTRETURN4_FILE:
 		nfs_status = nfs4_sanity_check_FH(data, REGULAR_FILE, false);
@@ -155,6 +164,19 @@ enum nfs_req_result nfs4_op_layoutreturn(struct nfs_argop4 *op,
 
 			if (nfs_status != NFS4_OK) {
 				res_LAYOUTRETURN4->lorr_status = nfs_status;
+				break;
+			}
+
+			/* RFC 8881 18.44.3: lrf_stateid is a layout stateid */
+			if (layout_state->state_type != STATE_TYPE_LAYOUT) {
+				if (state_handle_lock_held) {
+					STATELOCK_unlock(data->current_obj);
+					state_handle_lock_held = false;
+				}
+				dec_state_t_ref(layout_state);
+				layout_state = NULL;
+				res_LAYOUTRETURN4->lorr_status =
+					NFS4ERR_BAD_STATEID;
 				break;
 			}
 		}
@@ -288,6 +310,18 @@ again:
 				continue;
 			}
 
+			/* For LAYOUTRETURN4_FSID, skip layouts on other file
+			 * systems. Skip while still holding so_mutex so the
+			 * skipped state stays at the tail and the "first"
+			 * check above ends the pass.
+			 */
+			if (return_fsid &&
+			    memcmp(&fsid, &obj->fsid, sizeof(fsid)) != 0) {
+				obj->obj_ops->put_ref(obj);
+				put_gsh_export(export);
+				continue;
+			}
+
 			/* Set up the root op context for this state */
 			op_ctx->clientid = &clientid_owner->so_owner
 						    .so_nfs4_owner.so_clientid;
@@ -301,21 +335,6 @@ again:
 			 */
 			PTHREAD_MUTEX_unlock(&clientid_owner->so_mutex);
 			so_mutex_locked = false;
-
-			if (return_fsid) {
-				if (!memcmp(&fsid, &data->current_obj->fsid,
-					    sizeof(fsid))) {
-					obj->obj_ops->put_ref(obj);
-					dec_state_t_ref(layout_state);
-					clear_op_context_export();
-
-					/* Since we had to drop so_mutex, the
-					 * list may have changed under us, we
-					 * MUST start over.
-					 */
-					goto again;
-				}
-			}
 
 			STATELOCK_lock(obj);
 

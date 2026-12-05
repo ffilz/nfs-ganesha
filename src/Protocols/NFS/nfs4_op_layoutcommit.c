@@ -164,6 +164,12 @@ enum nfs_req_result nfs4_op_layoutcommit(struct nfs_argop4 *op,
 	if (nfs_status != NFS4_OK)
 		goto out;
 
+	/* RFC 8881 18.42.3: loca_stateid must be a layout stateid */
+	if (layout_state->state_type != STATE_TYPE_LAYOUT) {
+		nfs_status = NFS4ERR_BAD_STATEID;
+		goto out;
+	}
+
 	arg.type = layout_state->state_data.layout.state_layout_type;
 
 	STATELOCK_lock(data->current_obj);
