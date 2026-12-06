@@ -117,6 +117,37 @@ bool_t xdr_getaclres(XDR *xdrs, getaclres *objp)
 	return TRUE;
 }
 
+/*
+ * Decode one ACL of a SETACL request.
+ *
+ * The number of entries is sent twice: acl_count ahead of the ACL, which
+ * sizes the buffer (and is what XDR_FREE later passes back as the size), and
+ * the length of the entry array itself. Both come from the client, so bound
+ * the first and refuse an array that is longer than the buffer it goes into.
+ */
+static bool_t xdr_setacl_decode_acl(XDR *xdrs, posix_acl **aclp,
+				    nfs3_uint32 acl_count)
+{
+	posix_acl *acl;
+	nfs3_uint32 count;
+
+	if (acl_count > POSIX_ACL_MAX_ENTRIES)
+		return FALSE;
+	if (!xdr_nfs3_uint32(xdrs, &count))
+		return FALSE;
+	if (count > acl_count)
+		return FALSE;
+
+	acl = mem_zalloc(sizeof(posix_acl) +
+			 acl_count * sizeof(posix_acl_entry));
+	acl->count = count;
+	*aclp = acl;
+
+	return xdr_vector(xdrs, (char *)acl->entries, count,
+			  sizeof(posix_acl_entry),
+			  (xdrproc_t)xdr_posix_acl_entry);
+}
+
 bool_t xdr_setaclargs(XDR *xdrs, setaclargs *objp)
 {
 	if (!xdr_nfs_fh3(xdrs, &objp->fhandle))
@@ -126,11 +157,8 @@ bool_t xdr_setaclargs(XDR *xdrs, setaclargs *objp)
 	if (!xdr_nfs3_uint32(xdrs, &objp->acl_access_count))
 		return FALSE;
 	if (xdrs->x_op == XDR_DECODE) {
-		if (!xdr_reference(xdrs, (void **)&objp->acl_access,
-				   sizeof(posix_acl) +
-					   objp->acl_access_count *
-						   sizeof(posix_acl_entry),
-				   (xdrproc_t)xdr_posix_acl))
+		if (!xdr_setacl_decode_acl(xdrs, &objp->acl_access,
+					   objp->acl_access_count))
 			return FALSE;
 	} else {
 		if (!xdr_pointer(xdrs, (void **)&objp->acl_access,
@@ -143,11 +171,8 @@ bool_t xdr_setaclargs(XDR *xdrs, setaclargs *objp)
 	if (!xdr_nfs3_uint32(xdrs, &objp->acl_default_count))
 		return FALSE;
 	if (xdrs->x_op == XDR_DECODE) {
-		if (!xdr_reference(xdrs, (void **)&objp->acl_default,
-				   sizeof(posix_acl) +
-					   objp->acl_default_count *
-						   sizeof(posix_acl_entry),
-				   (xdrproc_t)xdr_posix_acl))
+		if (!xdr_setacl_decode_acl(xdrs, &objp->acl_default,
+					   objp->acl_default_count))
 			return FALSE;
 	} else {
 		if (!xdr_pointer(xdrs, (void **)&objp->acl_default,
