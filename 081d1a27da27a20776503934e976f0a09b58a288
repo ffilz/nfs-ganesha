@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6bc17626_f688cfde",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1345,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-07T19:38:43Z",
+      "side": 1,
+      "message": "I\u0027m just not sure we want to start adding ENOMEM handling back in after we removed it many years ago. I get this case may seem simple, but long ago we decided it was a slippery slope and decided to just unilaterally abort on out of memory condition.\n\nThat said, we do need to throttle memory use on inbound traffic.",
+      "parentUuid": "a0cdf27b_f265270d",
+      "revId": "081d1a27da27a20776503934e976f0a09b58a288",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d40059a6_18621cf3",
         "filename": "src/doc/man/ganesha-vfs-config.rst",
         "patchSetId": 1
