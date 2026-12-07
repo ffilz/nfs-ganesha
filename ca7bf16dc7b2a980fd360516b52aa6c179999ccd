@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "21b3c341_74e75281",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:33:29Z",
+      "side": 1,
+      "message": "Oops.. replied before completing \n\nOn GPFS this can happen when a fileset is relinked while exported:\n1. Link fileset1 at path1 and export path1; Ganesha caches the\n   fileset root handle as the export root.\n2. Unlink fileset1 from path1 without unexporting.\n3. Link fileset1 at path2 and export path2; lookup returns the same\n   handle, so both exports share one root object.\n   \nEven if the admin later corrects the links, Ganesha never refreshes\nthe export root object until restart, so clients of either export can\nsilently read and write the wrong fileset.",
+      "parentUuid": "25726a77_0d69842e",
+      "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "aac9dfb9_cd49a1ff",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 2
