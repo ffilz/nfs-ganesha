@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "25726a77_0d69842e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "I have updated commit message with more details.\n\nThe problem is that the GPFS FS management allows to link/unlink fileset to directory path, so there is passibility the user make an and it result in slient data corruption. The sequence is follows\n1. Create a link between fileset1-\u003epath1, and export it - ganesha caches FSAL filehandle.\n2. unlink between fileset1-\u003epath1, without unexporting. \n3. Create a link between fileset1-\u003epath2, and export it - ganesha caches FSAL filehandle.\n\nAfter steps 3 -\u003e both paths points to same handle in FSAL. If the user correct above link\u003c-\u003e path relationship - then ganesha will never refresh obj root handle  until next restart. So it will lead to slient DI.",
+      "parentUuid": "62b23490_cfbbb2f4",
+      "revId": "ca7bf16dc7b2a980fd360516b52aa6c179999ccd",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "aac9dfb9_cd49a1ff",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 2

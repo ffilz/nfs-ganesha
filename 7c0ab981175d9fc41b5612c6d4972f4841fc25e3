@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c0ec44d_4a133b37",
+        "filename": "src/support/export_mgr.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b001e0b7_a64b7bce",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7975099b_8e80f579",
@@ -54,6 +72,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bc6e7ce9_b8072654",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3581,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b93147ec_88322d6d",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3be9331d_8bca6381",
         "filename": "src/support/exports.c",
         "patchSetId": 1
@@ -65,6 +101,24 @@
       "writtenOn": "2026-12-03T14:14:35Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\tother_exp \u003d glist_entry(glist, struct gsh_export,\n    - \t\t\t\t\texp_root_list);\n→ to be replaced with:\n    + \t\tother_exp \u003d\n    + \t\t\tglist_entry(glist, struct gsh_export, exp_root_list);",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8afc5e9_0a57b4b2",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3594,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3be9331d_8bca6381",
       "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -106,6 +160,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a298192b_3ed183a4",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3617,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b1cec1f3_22bb704d",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "869aa40c_50c450a0",
         "filename": "src/support/exports.c",
         "patchSetId": 1
@@ -135,6 +207,24 @@
       "side": 1,
       "message": "Please don\u0027t break strings (they are allowed to exceed 80 columns), and please fix clang-format issues.",
       "parentUuid": "869aa40c_50c450a0",
+      "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1fc5494f_d6523915",
+        "filename": "src/support/exports.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3630,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:28:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f7af71a0_aa25c230",
       "revId": "7c0ab981175d9fc41b5612c6d4972f4841fc25e3",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
