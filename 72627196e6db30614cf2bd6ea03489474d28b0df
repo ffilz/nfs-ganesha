@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e5c4dc55_a027a639",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3567,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:35:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e42939a4_6de2a129",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "85d1a271_87ef8f60",
@@ -35,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ec9ad337_891cd0cf",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3612,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:35:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "85d1a271_87ef8f60",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "73b0b3e9_2baae343",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-07T12:07:13Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\tconst char *res \u003d allow\n    - \t\t\t\t? \"allowed by Allow_Shared_Export_Root\"\n    - \t\t\t\t: \"rejected\";\n→ to be replaced with:\n    + \t\t\tconst char *res \u003d\n    + \t\t\t\tallow ? \"allowed by Allow_Shared_Export_Root\"\n    + \t\t\t\t      : \"rejected\";",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa9d773e_8361078a",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3627,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:35:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "73b0b3e9_2baae343",
       "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
