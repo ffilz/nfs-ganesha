@@ -121,6 +121,24 @@
       "message": "clang-format expects formatting for these lines:\n    - \t\t\tnfs_core_param, rpc.tcp_zerocopy_enabled),\n    - \t\t\tNFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,\n→ to be replaced with:\n    + \t\t       nfs_core_param, rpc.tcp_zerocopy_enabled),\n    + \t\t       NFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,",
       "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "055cb6a9_ed6e9843",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 542,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-07T12:36:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "826d42af_d9300c94",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
