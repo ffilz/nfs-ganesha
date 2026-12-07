@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e42939a4_6de2a129",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3567,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-07T12:07:13Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - #define SHARED_EXPORT_ROOT_FMT                                               \\\n    - \t\"Export %u (path: \u0027%s\u0027) %s: resolves to the same root object \"     \\\n→ to be replaced with:\n    + #define SHARED_EXPORT_ROOT_FMT                                         \\\n    + \t\"Export %u (path: \u0027%s\u0027) %s: resolves to the same root object \" \\",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "85d1a271_87ef8f60",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3612,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-07T12:07:13Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\tother_exp \u003d glist_entry(glist, struct gsh_export,\n    - \t\t\t\t\texp_root_list);\n→ to be replaced with:\n    + \t\tother_exp \u003d\n    + \t\t\tglist_entry(glist, struct gsh_export, exp_root_list);",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73b0b3e9_2baae343",
+        "filename": "src/support/exports.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 3627,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-07T12:07:13Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tconst char *res \u003d allow\n    - \t\t\t\t? \"allowed by Allow_Shared_Export_Root\"\n    - \t\t\t\t: \"rejected\";\n→ to be replaced with:\n    + \t\t\tconst char *res \u003d\n    + \t\t\t\tallow ? \"allowed by Allow_Shared_Export_Root\"\n    + \t\t\t\t      : \"rejected\";",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "826d42af_d9300c94",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 542,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-07T12:07:13Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tnfs_core_param, rpc.tcp_zerocopy_enabled),\n    - \t\t\tNFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,\n→ to be replaced with:\n    + \t\t       nfs_core_param, rpc.tcp_zerocopy_enabled),\n    + \t\t       NFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,",
+      "revId": "72627196e6db30614cf2bd6ea03489474d28b0df",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
