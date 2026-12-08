@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d11a15e4_26a86ada",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038387
+      },
+      "writtenOn": "2026-12-08T18:25:29Z",
+      "side": 1,
+      "message": "I have following concerns with this patch\n\nClient-visible compatibility\nWill existing NFS clients suddenly get failures because strict alignment is now enforced?\n\nMixed direct/buffered access\nWhat happens when direct and cached access target the same files?\n\nRDMA validation\nHas the new bounce-buffer logic actually been exercised on NFS/RDMA hardware?",
+      "revId": "996a50c5b2786bb266895341b61eed6bcbecb36f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
