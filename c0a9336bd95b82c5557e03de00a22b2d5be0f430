@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e44319da_396be19f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-08T18:41:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aef3a4f4_f09f2d08",
+      "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f5aa0304_b074bfd3",
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "I\u0027d prefer to keep it false. The configuration it rejects can silently send I/O to the wrong export, so the safe behavior should be the default, and the failure is loud (LogCrit plus a config error naming both exports and the option to set), so anyone who depends on the old behavior finds the fix quickly. The commit message calls out the upgrade impact for the release notes. If you\u0027d rather default to true for this release and flip it later, I\u0027m happy to change it.",
       "parentUuid": "f5aa0304_b074bfd3",
+      "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7db2df5d_72e9f12c",
+        "filename": "src/doc/man/ganesha-core-config.rst",
+        "patchSetId": 4
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-08T18:41:59Z",
+      "side": 1,
+      "message": "OK, let\u0027s go with it as posted, like you say, if someone was relying on it, they will get an informational message and the man page explains the situation.",
+      "parentUuid": "4d03503e_73c5e353",
       "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
