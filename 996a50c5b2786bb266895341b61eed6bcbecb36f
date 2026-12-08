@@ -16,6 +16,23 @@
       "message": "I have following concerns with this patch\n\nClient-visible compatibility\nWill existing NFS clients suddenly get failures because strict alignment is now enforced?\n\nMixed direct/buffered access\nWhat happens when direct and cached access target the same files?\n\nRDMA validation\nHas the new bounce-buffer logic actually been exercised on NFS/RDMA hardware?",
       "revId": "996a50c5b2786bb266895341b61eed6bcbecb36f",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3ce2eb5_aa02a36b",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 3
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-08T18:37:37Z",
+      "side": 1,
+      "message": "Use MEM_COMP_IO_BUFFER please",
+      "revId": "996a50c5b2786bb266895341b61eed6bcbecb36f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
