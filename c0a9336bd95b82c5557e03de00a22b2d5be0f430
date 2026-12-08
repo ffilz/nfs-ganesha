@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "aef3a4f4_f09f2d08",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-08T14:50:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "26a1d7d0_bbb8a42e",
+      "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f5aa0304_b074bfd3",
         "filename": "src/doc/man/ganesha-core-config.rst",
         "patchSetId": 4
@@ -37,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4d03503e_73c5e353",
+        "filename": "src/doc/man/ganesha-core-config.rst",
+        "patchSetId": 4
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-08T14:50:17Z",
+      "side": 1,
+      "message": "I\u0027d prefer to keep it false. The configuration it rejects can silently send I/O to the wrong export, so the safe behavior should be the default, and the failure is loud (LogCrit plus a config error naming both exports and the option to set), so anyone who depends on the old behavior finds the fix quickly. The commit message calls out the upgrade impact for the release notes. If you\u0027d rather default to true for this release and flip it later, I\u0027m happy to change it.",
+      "parentUuid": "f5aa0304_b074bfd3",
+      "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b4c7fbe3_e1486a97",
         "filename": "src/support/exports.c",
         "patchSetId": 4
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-07T19:12:50Z",
       "side": 1,
       "message": "If we have explicitly configured to allow, let\u0027s just use NIV_INFO here.",
+      "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ce5bc65_c2c4ddfe",
+        "filename": "src/support/exports.c",
+        "patchSetId": 4
+      },
+      "lineNbr": 3627,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-08T14:50:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b4c7fbe3_e1486a97",
       "revId": "c0a9336bd95b82c5557e03de00a22b2d5be0f430",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
