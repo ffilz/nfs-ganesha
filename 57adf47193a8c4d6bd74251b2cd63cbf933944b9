@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5cdca1b4_76b81af1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038387
+      },
+      "writtenOn": "2026-12-08T15:49:58Z",
+      "side": 1,
+      "message": "As per the Scale testing results, the memory used by RDMA is not being released after the unmount operation. This memory reclamation was working correctly before this patch was introduced. Therefore, I need to revisit the patch and investigate the impact it may be having on RDMA memory cleanup.",
+      "revId": "57adf47193a8c4d6bd74251b2cd63cbf933944b9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
