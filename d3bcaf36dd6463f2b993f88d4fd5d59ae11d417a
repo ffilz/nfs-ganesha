@@ -1,0 +1,378 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6141a8b3_79398668",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects to remove the following lines:\n    - Extra blank line to be removed",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a727a7f_ee325396",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: Missing a blank line after declarations\n+\tinodeno_t ino;\n+\tino.val \u003d ds-\u003ewire.hhdl.chk_ino;",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b63f7134_1ae5c2d7",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \tamount_read \u003d ceph_ll_read_block(export-\u003ecmount, in,\n    - \t\t\t\t\t stripe, buffer, internal_offset,\n    - \t\t\t\t\t min((stripe_width - internal_offset),\n    - \t\t\t\t\t     requested_length),\n    - \t\t\t\t\t \u0026(ds-\u003ewire.layout));\n→ to be replaced with:\n    + \tamount_read \u003d ceph_ll_read_block(\n    + \t\texport-\u003ecmount, in, stripe, buffer, internal_offset,\n    + \t\tmin((stripe_width - internal_offset), requested_length),\n    + \t\t\u0026(ds-\u003ewire.layout));",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2a3cec0b_f6ecedc9",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 287,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: line length of 84 exceeds 80 columns\n+\t   the MDS path so size and mtime are updated( ceph_ll_connectable_m is gone",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa106f1b_f900894c",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 290,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\tceph_status \u003d fsal_ceph_ll_open(export-\u003ecmount,\n    - \t\t\t\t\t\tin, O_WRONLY,\n→ to be replaced with:\n    + \t\tceph_status \u003d fsal_ceph_ll_open(export-\u003ecmount, in, O_WRONLY,",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0852357b_634b02f2",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 337,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\texport-\u003ecmount, in, stripe,\n    - \t\t\t(char *)buffer, internal_offset, adjusted_write,\n    - \t\t\t\u0026(ds-\u003ewire.layout), ds-\u003ewire.snapseq,\n    - \t\t\t(stability_wanted \u003d\u003d DATA_SYNC4));\n    - \t\tif (amount_written \u003c 0)\n    - \t\t{\n→ to be replaced with:\n    + \t\t\texport-\u003ecmount, in, stripe, (char *)buffer,\n    + \t\t\tinternal_offset, adjusted_write, \u0026(ds-\u003ewire.layout),\n    + \t\t\tds-\u003ewire.snapseq, (stability_wanted \u003d\u003d DATA_SYNC4));\n    + \t\tif (amount_written \u003c 0) {",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a1162c1_9187cd88",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "ERROR: that open brace { should be on the previous line\n \t\tif (amount_written \u003c 0)\n+\t\t{",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc09692a_cd8c1ce5",
+        "filename": "src/FSAL/FSAL_CEPH/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: line length of 85 exceeds 80 columns\n+\t\t\t\t    /* Experimental; enable explicitly via CEPH {} */",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "238a7e44_0a3a74d4",
+        "filename": "src/FSAL/FSAL_CEPH/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1474,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: Missing a blank line after declarations\n+\t\tstruct fsal_pnfs_ds *pds \u003d NULL;\n+\t\tstatus \u003d module_in-\u003em_ops.create_fsal_pnfs_ds(module_in,",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "924c0642_4b75ba63",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects to remove the following lines:\n    - Extra blank line to be removed",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c844a192_e27bdf2e",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \tint rc \u003d0;\n→ to be replaced with:\n    + \tint rc \u003d 0;",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "708056d3_16ffb616",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \tif(rc \u003c 0)\n    - \t{\n    - \t\tLogCrit(COMPONENT_PNFS,\"Failed to lookup inode for device %\" PRIu64 \": %d\", deviceid-\u003edevid,rc);\n    - Extra blank line to be removed\n    - Extra blank line to be removed\n→ to be replaced with:\n    + \tif (rc \u003c 0) {\n    + \t\tLogCrit(COMPONENT_PNFS,\n    + \t\t\t\"Failed to lookup inode for device %\" PRIu64 \": %d\",\n    + \t\t\tdeviceid-\u003edevid, rc);\n    + Blank line to be added",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14cc1ba0_b3239d61",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "ERROR: that open brace { should be on the previous line\n+\tif(rc \u003c 0)\n+\t{",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4577a5e_bf770d07",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: line length of 112 exceeds 80 columns\n+\t\tLogCrit(COMPONENT_PNFS,\"Failed to lookup inode for device %\" PRIu64 \": %d\", deviceid-\u003edevid,rc);",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "57270ee9_fff4a34c",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "ERROR: trailing whitespace\n+ $",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cddd5431_668170b1",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: please, no spaces at the start of a line\n+ $",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c3f5b9c_2eefe4db",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - Extra blank line to be removed\n    - \t\tstripe_osd_i \u003d ceph_ll_get_stripe_osd(export-\u003ecmount, in, stripe, \u0026file_layout);\n→ to be replaced with:\n    + \t\tstripe_osd_i \u003d ceph_ll_get_stripe_osd(export-\u003ecmount, in,\n    + \t\t\t\t\t\t      stripe, \u0026file_layout);",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c904311_0d17dde1",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "WARNING: line length of 96 exceeds 80 columns\n+\t\tstripe_osd_i \u003d ceph_ll_get_stripe_osd(export-\u003ecmount, in, stripe, \u0026file_layout);",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36f73ab7_e1e786f8",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 375,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \tif(ceph_ll_file_layout(export-\u003ecmount, handle-\u003ei, \u0026file_layout) !\u003d 0)\n    - \t{\n→ to be replaced with:\n    + \tif (ceph_ll_file_layout(export-\u003ecmount, handle-\u003ei, \u0026file_layout) !\u003d 0) {",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "80d7a7b3_2250c186",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 376,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "ERROR: that open brace { should be on the previous line\n+\tif(ceph_ll_file_layout(export-\u003ecmount, handle-\u003ei, \u0026file_layout) !\u003d 0)\n+\t{",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b68bbfc4_07a68917",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 616,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - Extra blank line to be removed\n    - \tceph_status \u003d fsal_ceph_ll_getattr(export-\u003ecmount, handle-\u003ei,\n    - \t\t\t\t\t   \u0026stxold,\n→ to be replaced with:\n    + \tceph_status \u003d fsal_ceph_ll_getattr(export-\u003ecmount, handle-\u003ei, \u0026stxold,",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca0abd42_c2577b68",
+        "filename": "src/FSAL/FSAL_CEPH/mds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 648,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T12:58:55Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \tceph_status \u003d fsal_ceph_ll_setattr(export-\u003ecmount, handle-\u003ei,\n    - \t\t\t\t\t   \u0026stxnew, attrmask, \u0026op_ctx-\u003ecreds);\n→ to be replaced with:\n    + \tceph_status \u003d fsal_ceph_ll_setattr(export-\u003ecmount, handle-\u003ei, \u0026stxnew,\n    + \t\t\t\t\t   attrmask, \u0026op_ctx-\u003ecreds);",
+      "revId": "d3bcaf36dd6463f2b993f88d4fd5d59ae11d417a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
