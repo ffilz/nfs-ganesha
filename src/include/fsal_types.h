@@ -720,6 +720,10 @@ typedef struct fsal_staticfsinfo_t {
 	bool symlink_support; /*< FS supports symlinks? */
 	bool lock_support; /*< FS supports file locking? */
 	bool lock_support_async_block; /*< FS supports blocking locks? */
+	bool lock_stateid_has_own_fd; /*< NFSv4 byte-range locks are held
+					  on the lock stateid's fd. When
+					  false they are held on the
+					  related open's fd. */
 	bool lock_full_control; /*< FS persists enough about file locking?
 				    FS checks strictly about whether to grant
 				    or reclaim lock. */
