@@ -33,7 +33,7 @@
 #include "FSAL/fsal_commonlib.h"
 #include "statx_compat.h"
 
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 
 /**
  * Linux supports a stripe pattern with no more than 4096 stripes, but
@@ -66,7 +66,6 @@ static nfsstat4 getdeviceinfo(struct fsal_module *fsal_hdl, XDR *da_addr_body,
 			      bitmap4 *notification,
 			      const struct pnfs_deviceid *deviceid)
 {
-
 	struct ceph_export *export =
 		container_of(op_ctx->fsal_export, struct ceph_export, export);
 	/* The number of Ceph OSDs in the cluster */
@@ -86,7 +85,7 @@ static nfsstat4 getdeviceinfo(struct fsal_module *fsal_hdl, XDR *da_addr_body,
 	size_t osd = 0;
 	/* NFSv4 status code */
 	nfsstat4 nfs_status = 0;
-	int rc =0;
+	int rc = 0;
 
 	vinode.ino.val = deviceid->devid;
 	vinode.snapid.val = CEPH_NOSNAP;
@@ -100,13 +99,13 @@ static nfsstat4 getdeviceinfo(struct fsal_module *fsal_hdl, XDR *da_addr_body,
 	/* Modern libcephfs layout APIs take Inode *, not vinodeno_t. */
 
 	rc = ceph_ll_lookup_inode(export->cmount, vinode.ino, &in);
-	if(rc < 0)
-	{
-		LogCrit(COMPONENT_PNFS,"Failed to lookup inode for device %" PRIu64 ": %d", deviceid->devid,rc);
+	if (rc < 0) {
+		LogCrit(COMPONENT_PNFS,
+			"Failed to lookup inode for device %" PRIu64 ": %d",
+			deviceid->devid, rc);
 		return posix2nfs4_error(-rc);
-
 	}
- 
+
 	/* Retrieve and calculate storage parameters of layout */
 	memset(&file_layout, 0, sizeof(struct ceph_file_layout));
 	if (ceph_ll_file_layout(export->cmount, in, &file_layout) != 0) {
@@ -132,11 +131,11 @@ static nfsstat4 getdeviceinfo(struct fsal_module *fsal_hdl, XDR *da_addr_body,
 	}
 
 	for (stripe = 0; stripe < stripes; stripe++) {
-
 		int stripe_osd_i;
 		uint32_t stripe_osd;
 
-		stripe_osd_i = ceph_ll_get_stripe_osd(export->cmount, in, stripe, &file_layout);
+		stripe_osd_i = ceph_ll_get_stripe_osd(export->cmount, in,
+						      stripe, &file_layout);
 
 		if (stripe_osd_i < 0) {
 			LogCrit(COMPONENT_PNFS,
@@ -373,8 +372,7 @@ static nfsstat4 layoutget(struct fsal_obj_handle *obj_pub, XDR *loc_body,
 	memset(&file_layout, 0, sizeof(struct ceph_file_layout));
 	memset(&ds_wire, 0, sizeof(ds_wire));
 
-	if(ceph_ll_file_layout(export->cmount, handle->i, &file_layout) != 0)
-	{
+	if (ceph_ll_file_layout(export->cmount, handle->i, &file_layout) != 0) {
 		LogCrit(COMPONENT_PNFS, "Failed to get Ceph layout");
 		return NFS4ERR_SERVERFAULT;
 	}
@@ -609,15 +607,13 @@ static nfsstat4 layoutcommit(struct fsal_obj_handle *obj_pub, XDR *lou_body,
 		return NFS4ERR_UNKNOWN_LAYOUTTYPE;
 	}
 
-
 	memset(&stxold, 0, sizeof(stxold));
 	memset(&stxnew, 0, sizeof(stxnew));
 
 	/* A more proper and robust implementation of this would use
 	   Ceph caps, but we need to hack at the client to expose
 	   those before it can work. */
-	ceph_status = fsal_ceph_ll_getattr(export->cmount, handle->i,
-					   &stxold,
+	ceph_status = fsal_ceph_ll_getattr(export->cmount, handle->i, &stxold,
 					   CEPH_STATX_SIZE | CEPH_STATX_MTIME,
 					   &op_ctx->creds);
 	if (ceph_status < 0) {
@@ -649,8 +645,8 @@ static nfsstat4 layoutcommit(struct fsal_obj_handle *obj_pub, XDR *lou_body,
 	}
 	attrmask |= CEPH_SETATTR_MTIME;
 
-	ceph_status = fsal_ceph_ll_setattr(export->cmount, handle->i,
-					   &stxnew, attrmask, &op_ctx->creds);
+	ceph_status = fsal_ceph_ll_setattr(export->cmount, handle->i, &stxnew,
+					   attrmask, &op_ctx->creds);
 	if (ceph_status < 0) {
 		LogCrit(COMPONENT_PNFS,
 			"Error %d in attempt to set attributes of file %" PRIu64
@@ -673,4 +669,4 @@ void handle_ops_pnfs(struct fsal_obj_ops *ops)
 	ops->layoutcommit = layoutcommit;
 }
 
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */

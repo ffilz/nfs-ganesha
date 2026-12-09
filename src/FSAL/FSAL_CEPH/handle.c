@@ -3568,9 +3568,9 @@ void handle_ops_init(struct fsal_obj_ops *ops)
 	ops->close2 = ceph_fsal_close2;
 	ops->close_func = ceph_close_func;
 	ops->reopen_func = ceph_reopen_func;
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 	handle_ops_pnfs(ops);
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 	ops->control = ceph_fsal_control;
 #ifdef USE_CEPH_LL_FALLOCATE
 	ops->fallocate = ceph_fsal_fallocate;

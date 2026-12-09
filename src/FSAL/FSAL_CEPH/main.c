@@ -52,7 +52,7 @@
 #include "nfs_core.h"
 #include "sal_functions.h"
 #include "city.h"
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 #include "pnfs_utils.h"
 #endif
 /**
@@ -99,7 +99,7 @@ struct ceph_fsal_module
 #endif
 				    .unique_handles = true,
 				    .homogenous = true,
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 				    /* Experimental; enable explicitly via CEPH {} */
 				    .pnfs_mds = false,
 				    .pnfs_ds = false,
@@ -308,12 +308,12 @@ static struct config_item ceph_items[] = {
 		       max_ceph_clients),
 	CONF_ITEM_UI32("clients_per_pool", 1, CEPH_MAX_CLIENTS_PER_POOL, 1,
 		       ceph_fsal_module, clnts_per_pool),
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 	CONF_ITEM_BOOL("pnfs_mds", false, ceph_fsal_module,
 		       fsal.fs_info.pnfs_mds),
 	CONF_ITEM_BOOL("pnfs_ds", false, ceph_fsal_module,
 		       fsal.fs_info.pnfs_ds),
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 	CONFIG_EOL
 };
 
@@ -1465,7 +1465,7 @@ has_cmount:
 		     cm->cm_export_id, cm, cm->cm_refcnt);
 	enable_delegations(cm, op_ctx->ctx_export);
 
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 	export->pnfs_ds_enabled =
 		export->export.exp_ops.fs_supports(&export->export,
 						   fso_pnfs_ds_supported);
@@ -1500,7 +1500,7 @@ has_cmount:
 			 CTX_FULLPATH(op_ctx));
 		export_ops_pnfs(&export->export.exp_ops);
 	}
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 
 	PTHREAD_RWLOCK_unlock(&cmount_lock);
 
@@ -1621,10 +1621,10 @@ MODULE_INIT void init(void)
 	ceph_mount_init();
 
 	/* Set up module operations */
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 	myself->m_ops.fsal_pnfs_ds_ops = pnfs_ds_ops_init;
 	fsal_ops_pnfs(&myself->m_ops);
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 	myself->m_ops.create_export = create_export;
 	myself->m_ops.init_config = init_config;
 	myself->m_ops.update_config = ceph_update_config;

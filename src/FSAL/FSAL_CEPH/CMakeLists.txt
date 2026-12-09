@@ -24,8 +24,8 @@ add_definitions(
 )
 
 if(USE_FSAL_CEPH_PNFS)
-	add_definitions(-DCEPH_PNFS)
-	message(STATUS "FSAL_CEPH: enabling experimental files-layout pNFS CEPH_PNFS")
+	add_definitions(-DUSE_FSAL_CEPH_PNFS)
+	message(STATUS "FSAL_CEPH: enabling files-layout pNFS")
 endif(USE_FSAL_CEPH_PNFS)
 
 SET(fsalceph_LIB_SRCS

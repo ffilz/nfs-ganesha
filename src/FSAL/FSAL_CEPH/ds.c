@@ -34,10 +34,9 @@
  * Also, creating a data server handle -- now called via the DS itself.
  */
 
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 
 #include "config.h"
-
 #include <cephfs/libcephfs.h>
 #include <fcntl.h>
 #include "fsal_api.h"
@@ -54,7 +53,6 @@
 		typeof(b) _b = (b); \
 		_a < _b ? _a : _b;  \
 	})
-
 
 /**
  * @brief Resolve Inode * from the DS wire host handle
@@ -178,11 +176,10 @@ static nfsstat4 ds_read(struct fsal_ds_handle *const ds_pub,
 		return NFS4ERR_PNFS_IO_HOLE;
 	}
 
-	amount_read = ceph_ll_read_block(export->cmount, in,
-					 stripe, buffer, internal_offset,
-					 min((stripe_width - internal_offset),
-					     requested_length),
-					 &(ds->wire.layout));
+	amount_read = ceph_ll_read_block(
+		export->cmount, in, stripe, buffer, internal_offset,
+		min((stripe_width - internal_offset), requested_length),
+		&(ds->wire.layout));
 	ceph_ll_put(export->cmount, in);
 	if (amount_read < 0)
 		return posix2nfs4_error(-amount_read);
@@ -289,8 +286,7 @@ static nfsstat4 ds_write(struct fsal_ds_handle *const ds_pub,
 	if (stability_wanted == FILE_SYNC4) {
 		Fh *descriptor = NULL;
 
-		ceph_status = fsal_ceph_ll_open(export->cmount,
-						in, O_WRONLY,
+		ceph_status = fsal_ceph_ll_open(export->cmount, in, O_WRONLY,
 						&descriptor, &op_ctx->creds);
 		if (ceph_status != 0) {
 			LogMajor(COMPONENT_FSAL, "Open failed with: %d",
@@ -337,12 +333,10 @@ static nfsstat4 ds_write(struct fsal_ds_handle *const ds_pub,
 		   bother with the MDS. */
 
 		amount_written = ceph_ll_write_block(
-			export->cmount, in, stripe,
-			(char *)buffer, internal_offset, adjusted_write,
-			&(ds->wire.layout), ds->wire.snapseq,
-			(stability_wanted == DATA_SYNC4));
-		if (amount_written < 0)
-		{
+			export->cmount, in, stripe, (char *)buffer,
+			internal_offset, adjusted_write, &(ds->wire.layout),
+			ds->wire.snapseq, (stability_wanted == DATA_SYNC4));
+		if (amount_written < 0) {
 			ceph_ll_put(export->cmount, in);
 			return posix2nfs4_error(-amount_written);
 		}
@@ -454,4 +448,4 @@ void pnfs_ds_ops_init(struct fsal_pnfs_ds_ops *ops)
 	ops->dsh_commit = ds_commit;
 }
 
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
