@@ -34,6 +34,24 @@
       "parentUuid": "5cdca1b4_76b81af1",
       "revId": "57adf47193a8c4d6bd74251b2cd63cbf933944b9",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "26a65911_851d3f24",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1021499
+      },
+      "writtenOn": "2026-12-09T08:33:13Z",
+      "side": 1,
+      "message": "We rechecked the logs and confirmed that the unmount operation is releasing memory as expected.",
+      "parentUuid": "6f71b0a4_06fffa8d",
+      "revId": "57adf47193a8c4d6bd74251b2cd63cbf933944b9",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
