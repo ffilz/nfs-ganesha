@@ -218,6 +218,7 @@ enum nfs_req_result nfs4_op_lock(struct nfs_argop4 *op, compound_data_t *data,
 	uint64_t maxfilesize = op_ctx->fsal_export->exp_ops.fs_maxfilesize(
 		op_ctx->fsal_export);
 	bool new_lock_state = false;
+	bool relink_lock_open = false;
 	state_block_data_t *pblock_data = NULL;
 
 	LogDebug(COMPONENT_NFS_V4_LOCK,
@@ -670,7 +671,18 @@ check_seqid:
 		LogStateOwner("Lock: ", lock_owner);
 
 		if (lock_owner == NULL) {
-			res_LOCK4->status = NFS4ERR_RESOURCE;
+			/*
+			 * v4.1 re-associates the lock owner with this
+			 * open, so NULL there is an allocation failure.
+			 * v4.0 returns NULL when that owner still holds
+			 * locks for another open. RFC 7530 section 16.10
+			 * requires NFS4ERR_BAD_SEQID. NFS4ERR_RESOURCE
+			 * is retryable and the client sends this LOCK
+			 * forever.
+			 */
+			res_LOCK4->status = data->minorversion == 0
+						    ? NFS4ERR_BAD_SEQID
+						    : NFS4ERR_RESOURCE;
 			LogLock(COMPONENT_NFS_V4_LOCK, NIV_EVENT,
 				"LOCK failed to create new lock owner", obj,
 				open_owner, &lock_desc);
@@ -762,6 +774,15 @@ check_seqid:
 			glist_add_tail(
 				&state_open->state_data.share.share_lockstates,
 				&lock_state->state_data.lock.state_sharelist);
+		} else if (memcmp(lock_state->state_data.lock.openstate_key,
+				  state_open->stateid_other, OTHERSIZE) != 0) {
+			/*
+			 * One lock state per file and lock owner. Point
+			 * it at this open only after the lock is
+			 * granted, so a denied LOCK leaves the previous
+			 * open owning the bytes (RFC 5661 section 9.5).
+			 */
+			relink_lock_open = true;
 		}
 	}
 
@@ -850,6 +871,21 @@ check_seqid:
 
 	res_LOCK4->status = NFS4_OK;
 	data->op_resp_size = SUCCESS_RESP_SIZE;
+
+	if (relink_lock_open) {
+		/*
+		 * STATELOCK is still held. CLOSE walks share_lockstates
+		 * under that same lock.
+		 */
+		LogInfo(COMPONENT_NFS_V4_LOCK,
+			"Associating existing lock state with the open in this LOCK");
+		if (!glist_null(&lock_state->state_data.lock.state_sharelist))
+			glist_del(&lock_state->state_data.lock.state_sharelist);
+		glist_add_tail(&state_open->state_data.share.share_lockstates,
+			       &lock_state->state_data.lock.state_sharelist);
+		memcpy(lock_state->state_data.lock.openstate_key,
+		       state_open->stateid_other, OTHERSIZE);
+	}
 
 	/* Handle stateid/seqid for success */
 	update_stateid_locked(lock_state,
