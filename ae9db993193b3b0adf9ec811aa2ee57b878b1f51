@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a728becb_d5c59a4d",
+        "filename": "src/MainNFSD/nfs_rpc_dispatcher_thread.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 862,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-09T23:38:37Z",
+      "side": 1,
+      "message": "WARNING: line length of 81 exceeds 80 columns\n+\t\t\t\t\t(struct sockaddr *)\u0026pdatap-\u003esinaddr_udp6,",
+      "revId": "ae9db993193b3b0adf9ec811aa2ee57b878b1f51",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
