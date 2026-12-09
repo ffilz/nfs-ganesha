@@ -1004,6 +1004,30 @@ static fsal_status_t ceph_reopen_func(struct fsal_obj_handle *obj_hdl,
 
 #ifdef USE_FSAL_CEPH_LL_DELEGATION
 	/*
+	 * CLOSE left the Ceph pin on ceph_deleg_fh and this fd is empty.
+	 * CLAIM_DELEG_CUR_FH has to complete before DELEGRETURN. A new
+	 * ll_open waits on the Fsxrw revoke, the revoke waits for NONE,
+	 * and NONE waits for DELEGRETURN. Reattach the held Fh.
+	 * Do not send NONE here: the client may still flush after OPEN.
+	 */
+	if (my_fd->fd == NULL && myself->ceph_deleg_fh_held &&
+	    myself->ceph_deleg_fh != NULL) {
+		LogInfo(COMPONENT_FSAL,
+			"Reattach held Ceph Fh %p fileid=%" PRIu64
+			" openflags=%x",
+			myself->ceph_deleg_fh, obj_hdl->fileid, openflags);
+		my_fd->fd = myself->ceph_deleg_fh;
+		my_fd->fsal_fd.openflags = FSAL_O_NFS_FLAGS(openflags);
+		/* This open owns the Fh again. The pointer stays so CLOSE
+		 * can hold the pin if DELEGRETURN has not run yet.
+		 */
+		myself->ceph_deleg_fh_held = false;
+		return status;
+	}
+#endif
+
+#ifdef USE_FSAL_CEPH_LL_DELEGATION
+	/*
 	 * If this Fh still holds a CephFS delegation, drop it before opening
 	 * a new Fh. ll_open -> get_open_ref -> break_deleg() recalls and waits
 	 * for CEPH_DELEGATION_NONE. Doing that while OPEN_DOWNGRADE holds
@@ -2840,6 +2864,31 @@ static fsal_status_t ceph_fsal_lease_op2(struct fsal_obj_handle *obj_hdl,
 				"Released held Ceph Fh %p fileid=%" PRIu64
 				" ll_deleg=%d",
 				held, obj_hdl->fileid, retval);
+			return ceph2fsal_error(retval);
+		}
+
+		/*
+		 * OPEN reattached this Fh to a live open (held == false).
+		 * Drop the Ceph pin and leave the Fh for that open. CLOSE
+		 * ll_closes it.
+		 */
+		if (myself->ceph_deleg_fh != NULL) {
+			Fh *fh = myself->ceph_deleg_fh;
+
+			if (export->cm->cm_allow_delegations &&
+			    !export->cm->cm_disallow_delegations) {
+				retval = ceph_ll_delegation(export->cmount, fh,
+							    cmd, ceph_deleg_cb,
+							    obj_hdl);
+			} else {
+				retval = 0;
+			}
+			myself->ceph_deleg_fh = NULL;
+			myself->ceph_deleg_fh_held = false;
+			LogInfo(COMPONENT_FSAL,
+				"Released reattached Ceph Fh %p fileid=%" PRIu64
+				" ll_deleg=%d",
+				fh, obj_hdl->fileid, retval);
 			return ceph2fsal_error(retval);
 		}
 	}
