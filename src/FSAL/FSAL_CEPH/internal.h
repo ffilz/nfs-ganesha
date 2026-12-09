@@ -161,6 +161,10 @@ struct ceph_export {
 	char *cmount_path; /* path to cmount at */
 	int64_t fscid; /* Cluster fsid for named fs' */
 	bool use_acl; /* indicate ACL is supported */
+#ifdef USE_FSAL_CEPH_PNFS
+	bool pnfs_mds_enabled; /*< export advertises files-layout MDS */
+	bool pnfs_ds_enabled; /*< export registered as files-layout DS */
+#endif /* USE_FSAL_CEPH_PNFS */
 };
 
 struct ceph_fd {
@@ -207,24 +211,24 @@ struct ceph_handle {
 	struct ceph_handle_key key; /*< The handle-key that includes the
 					    ceph_host_handle. */
 	struct fsal_share share;
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 	uint64_t rd_issued;
 	uint64_t rd_serial;
 	uint64_t rw_issued;
 	uint64_t rw_serial;
 	uint64_t rw_max_len;
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 	bool is_encrypted;
 };
 
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 
 /**
  * The wire content of a DS (data server) handle
  */
 
 struct ds_wire {
-	struct wire_handle wire; /*< All the information of a regular handle */
+	struct ceph_host_handle hhdl; /* Host handle identifying the inode */
 	struct ceph_file_layout layout; /*< Layout information */
 	uint64_t snapseq; /*< And a single entry giving a degenerate
 			      snaprealm. */
@@ -232,16 +236,16 @@ struct ds_wire {
 
 /**
  * The full, 'private' DS (data server) handle
+ * Historically tracked a "connected" flag for ceph_ll_connectable_m, which
+ * no longer exists. DS ops now resolve Inode * from wire.hhdl on demand.
  */
 
 struct ds {
 	struct fsal_ds_handle ds; /*< Public DS handle */
 	struct ds_wire wire; /*< Wire data */
-	bool connected; /*< True if the handle has been connected
-				   (in Ceph) */
 };
 
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 
 #ifdef CEPHFS_POSIX_ACL
 #define POSIX_ACL_ATTR ATTR_ACL
@@ -287,11 +291,12 @@ void ceph2fsal_attributes(const struct ceph_statx *stx,
 
 void export_ops_init(struct export_ops *ops);
 void handle_ops_init(struct fsal_obj_ops *ops);
-#ifdef CEPH_PNFS
+#ifdef USE_FSAL_CEPH_PNFS
 void pnfs_ds_ops_init(struct fsal_pnfs_ds_ops *ops);
+void fsal_ops_pnfs(struct fsal_ops *ops);
 void export_ops_pnfs(struct export_ops *ops);
 void handle_ops_pnfs(struct fsal_obj_ops *ops);
-#endif /* CEPH_PNFS */
+#endif /* USE_FSAL_CEPH_PNFS */
 
 struct state_t *ceph_alloc_state(struct fsal_export *exp_hdl,
 				 enum state_type state_type,
