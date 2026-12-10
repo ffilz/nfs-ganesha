@@ -4536,6 +4536,32 @@ bool nfs4_Fattr_Supported(fattr4 *Fattr)
 }
 
 /**
+ * @brief Check that the minor version defines every attribute in a bitmap
+ *
+ * RFC 8178 section 8.2: "When an attribute is used that is not known in
+ * the specified minor version, NFS4ERR_INVAL (as opposed to
+ * NFS4ERR_ATTRNOTSUPP) should be returned."
+ *
+ * @param[in] data    Compound request's data, for the minor version
+ * @param[in] bitmap  NFSv4 attribute bitmap
+ *
+ * @return true if the minor version defines every attribute in the bitmap.
+ */
+bool nfs4_bitmap4_in_minorversion(compound_data_t *data, struct bitmap4 *bitmap)
+{
+	int max_attr_idx = nfs4_max_attr_index(data);
+	int attribute;
+
+	for (attribute = next_attr_from_bitmap(bitmap, -1); attribute != -1;
+	     attribute = next_attr_from_bitmap(bitmap, attribute)) {
+		if (attribute > max_attr_idx)
+			return false;
+	}
+
+	return true;
+}
+
+/**
  * @brief Check that every attribute set in one bitmap is set in another.
  *
  * @param[in] bits1  Bitmap whose attributes must all be present
