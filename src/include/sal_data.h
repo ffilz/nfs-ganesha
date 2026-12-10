@@ -926,6 +926,7 @@ typedef struct state_nlm_block_data_t {
 typedef struct state_nfsv4_block_data_t {
 	time_t snbd_notified_eligible_time; /* Only valid for available locks */
 	time_t snbd_last_poll_time; /* Only valid for blocked locks */
+	time_t snbd_last_request_time; /* Last LOCK request from the client */
 } state_nfsv4_block_data_t;
 
 extern struct glist_head state_blocked_locks;

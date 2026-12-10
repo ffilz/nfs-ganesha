@@ -2734,6 +2734,17 @@ static void handle_contained_range_if_present(
 		grant_blocked_locks(obj->state_hdl);
 		*lock_cancel = true;
 		return;
+	} else if ((found_entry->sle_blocked == STATE_BLOCKING) &&
+		   (found_entry->sle_protocol == LOCK_NFSv4) &&
+		   (blocking == STATE_BLOCKING) &&
+		   (found_entry->sle_block_data != NULL) &&
+		   (!different_lock(&found_entry->sle_lock, lock))) {
+		/* The client polls again for its blocked lock. Note the
+		 * time, so the poller keeps the request queued.
+		 */
+		found_entry->sle_block_data->sbd_prot.sbd_v4
+			.snbd_last_request_time = time(NULL);
+		return;
 	} else if (found_entry->sle_blocked != STATE_NON_BLOCKING) {
 		return;
 	}
@@ -4006,6 +4017,32 @@ static void handle_nfsv4_lock(state_block_data_t *pblock,
 			lock_entry_dec_ref(found_entry);
 		}
 	} else {
+		/* RFC 8881 section 9.6 requires clients to poll for a blocked
+		 * lock and says servers "must not depend on" a client
+		 * cancelling one it no longer wants. A client that has not
+		 * asked for the lock again within a lease period has stopped
+		 * waiting, so drop its request. Otherwise the lock would be
+		 * reserved for it when the conflicting lock is released.
+		 */
+		const uint64_t request_expire_time =
+			pblock->sbd_prot.sbd_v4.snbd_last_request_time +
+			nfs_param.nfsv4_param.lease_lifetime +
+			POLL_TIME_CANCEL_BUFFER_SEC;
+
+		if (check_time >= request_expire_time) {
+			LogEntry(
+				"Cancel blocked lock the client stopped polling",
+				found_entry);
+			lock_entry_inc_ref(found_entry);
+			if (state_block_cancel_schedule(found_entry) !=
+			    STATE_SUCCESS) {
+				LogMajor(COMPONENT_STATE,
+					 "Unable to schedule cancel.");
+				lock_entry_dec_ref(found_entry);
+			}
+			return;
+		}
+
 		/* We set minimum time between polls to be twice the lease time,
 		 * but this is just an internal parameter
 		 */
