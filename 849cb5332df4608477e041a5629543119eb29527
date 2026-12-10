@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a56ad7e_770156e4",
+        "filename": "src/FSAL/FSAL_RGW/export.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-10T20:58:26Z",
+      "side": 1,
+      "message": "WARNING: Missing a blank line after declarations\n+\t\tconst char *slash \u003d strchr(path, \u0027/\u0027);\n+\t\tif (slash \u003d\u003d NULL) {",
+      "revId": "849cb5332df4608477e041a5629543119eb29527",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
