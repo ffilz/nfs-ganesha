@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a5ff21c_bb6ba0c0",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 2889,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-10T17:45:27Z",
+      "side": 1,
+      "message": "WARNING: line length of 90 exceeds 80 columns\n+\t\t\t\t\"Released reattached Ceph deleg Fh %p for fileid\u003d%\" PRIu64",
+      "revId": "e0813068e72d60f595232a1a8ebbd6fe6fd3c137",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
