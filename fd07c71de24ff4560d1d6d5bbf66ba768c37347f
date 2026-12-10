@@ -16,6 +16,23 @@
       "message": "Would like Suhas to review this one.",
       "revId": "fd07c71de24ff4560d1d6d5bbf66ba768c37347f",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f74ad663_0ce713b0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-10T13:35:39Z",
+      "side": 1,
+      "message": "sal_functions.h still documents delegrecall_impl_per_state without noting it never applies the lock-hint skip. Can we please change it?\n\nDid you get a chance to run nfstest recall24 after this change?\n\nhttps://github.com/kofemann/nfstest/blob/master/test/nfstest_delegation#L149",
+      "revId": "fd07c71de24ff4560d1d6d5bbf66ba768c37347f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
