@@ -84,6 +84,7 @@ bool xdr_groups(XDR *xdrs, struct groupnode **objp)
 	int freeing;
 	struct groupnode **next = NULL; /* pacify gcc */
 	bool_t more_elements = false; /* yes, bool_t */
+	u_int count = 0;
 
 	assert(xdrs != NULL);
 	assert(objp != NULL);
@@ -103,7 +104,11 @@ bool xdr_groups(XDR *xdrs, struct groupnode **objp)
 		 */
 		if (freeing)
 			next = &((*objp)->gr_next);
+		if (!freeing && xdrs->x_op == XDR_DECODE &&
+		    ++count > XDR_LIST_MAXLEN)
+			return (false);
 		if (!xdr_reference(xdrs, (void **)objp,
+				   (u_int)sizeof(struct groupnode),
 				   (u_int)sizeof(struct groupnode),
 				   (xdrproc_t)xdr_groupnode_x))
 			return (false);
@@ -136,6 +141,7 @@ bool xdr_exports(XDR *xdrs, struct exportnode **objp)
 	int freeing;
 	struct exportnode **next = NULL; /* pacify gcc */
 	bool_t more_elements = false; /* yes, bool_t */
+	u_int count = 0;
 
 	assert(xdrs != NULL);
 	assert(objp != NULL);
@@ -155,7 +161,11 @@ bool xdr_exports(XDR *xdrs, struct exportnode **objp)
 		 */
 		if (freeing)
 			next = &((*objp)->ex_next);
+		if (!freeing && xdrs->x_op == XDR_DECODE &&
+		    ++count > XDR_LIST_MAXLEN)
+			return (false);
 		if (!xdr_reference(xdrs, (void **)objp,
+				   (u_int)sizeof(struct exportnode),
 				   (u_int)sizeof(struct exportnode),
 				   (xdrproc_t)xdr_exportnode_x))
 			return (false);
@@ -188,6 +198,7 @@ bool xdr_mountlist(XDR *xdrs, struct mountbody **objp)
 	int freeing;
 	struct mountbody **next = NULL; /* pacify gcc */
 	bool_t more_elements = false; /* yes, bool_t */
+	u_int count = 0;
 
 	assert(xdrs != NULL);
 	assert(objp != NULL);
@@ -207,7 +218,11 @@ bool xdr_mountlist(XDR *xdrs, struct mountbody **objp)
 		 */
 		if (freeing)
 			next = &((*objp)->ml_next);
+		if (!freeing && xdrs->x_op == XDR_DECODE &&
+		    ++count > XDR_LIST_MAXLEN)
+			return (false);
 		if (!xdr_reference(xdrs, (void **)objp,
+				   (u_int)sizeof(struct mountbody),
 				   (u_int)sizeof(struct mountbody),
 				   (xdrproc_t)xdr_mountbody_x))
 			return (false);
