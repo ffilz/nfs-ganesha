@@ -34,6 +34,24 @@
       "parentUuid": "05bb9c03_72834a3f",
       "revId": "c4d76e83f310a31c3f6ee522c1ae30951a644ed4",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65711eb4_26c99faa",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-10T21:58:20Z",
+      "side": 1,
+      "message": "OK, is this patch applied clean on V15.14? Because I still see the other patch in the relation chain and submitted together, which means I\u0027m not sure this patch will apply cleanly if cherry picked onto next",
+      "parentUuid": "5617b85a_d1f76e5f",
+      "revId": "c4d76e83f310a31c3f6ee522c1ae30951a644ed4",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
