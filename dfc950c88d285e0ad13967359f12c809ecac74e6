@@ -52,6 +52,24 @@
       "parentUuid": "9709838c_edfdf518",
       "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c8cdc5d7_b8ce9098",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-10T22:37:08Z",
+      "side": 1,
+      "message": "Hi Frank -- Two are already in pynfs:testing:\n\n* pynfs: retry the conflicting GETATTR after CB_GETATTR on NFS4ERR_DELAY\n* 4.1 server tests: check the BACKCHANNEL_CTL result in _testDeleg\n\nIn my private GitHub branch ganesha-rfc8881-tests (based on testing) I also have:\n\n* tests against the commits I have submitted for RFC8881 conformance\n* ports of the nfs4.0 tests that were not already ported to nfs4.1.\n\nhttps://github.com/evan314159/pynfs/tree/ganesha-rfc8881-tests\n\nFollowing porting the nfs4.0 tests I found more issues and will submit the patches tonight.",
+      "parentUuid": "e715955c_a6330cc5",
+      "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
