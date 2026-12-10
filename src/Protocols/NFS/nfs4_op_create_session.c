@@ -470,6 +470,16 @@ enum nfs_req_result nfs4_op_create_session(struct nfs_argop4 *op,
 		arg_CREATE_SESSION4->csa_fore_chan_attrs;
 	nfs41_session->back_channel_attrs =
 		arg_CREATE_SESSION4->csa_back_chan_attrs;
+
+	/* COMPOUND refuses more than NFS4_MAX_OPERATIONS operations, so
+	 * do not promise more. RFC 8881 section 18.36.3 lets the server
+	 * change the fore channel's ca_maxoperations.
+	 */
+	if (nfs41_session->fore_channel_attrs.ca_maxoperations >
+	    NFS4_MAX_OPERATIONS)
+		nfs41_session->fore_channel_attrs.ca_maxoperations =
+			NFS4_MAX_OPERATIONS;
+
 	nfs41_session->flags = false;
 	nfs41_session->cb_program = 0;
 
