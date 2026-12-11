@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "df0777a8_c70704da",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 2878,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-11T13:08:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "120b96a4_8c418d3a",
+      "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c660103_62f9bfbd",
         "filename": "src/FSAL/FSAL_CEPH/handle.c",
         "patchSetId": 1
@@ -73,6 +91,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fbe13ce9_631bc36d",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 2911,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-11T13:08:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "790c1c23_cf53d0c1",
+      "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dc83ba4f_5fb0a8b8",
         "filename": "src/FSAL/FSAL_CEPH/handle.c",
         "patchSetId": 1
@@ -84,6 +120,24 @@
       "writtenOn": "2026-12-10T16:06:06Z",
       "side": 1,
       "message": "WARNING: line length of 84 exceeds 80 columns\n+\t\t\t\"Holding Ceph deleg Fh %p across CLOSE for fileid\u003d%\" PRIu64,",
+      "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2dd486b3_d586f976",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 3219,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-11T13:08:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dc83ba4f_5fb0a8b8",
       "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
