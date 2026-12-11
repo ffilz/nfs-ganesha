@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5eafb2b7_d9f63ef0",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 2878,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-11T07:24:19Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t\"Released held Ceph deleg Fh %p for fileid\u003d%\"\n    - \t\t\t\tPRIu64 \" ll_deleg\u003d%d\",\n→ to be replaced with:\n    + \t\t\t\t\"Released held Ceph deleg Fh %p for fileid\u003d%\" PRIu64\n    + \t\t\t\t\" ll_deleg\u003d%d\",",
+      "revId": "83c5f59c4017dfe0856f38be25f6eb66f1fee590",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "286b4502_4e3aa125",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 2911,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-11T07:24:19Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t\t\"Stashed Ceph deleg Fh %p for fileid\u003d%\"\n    - \t\t\t\t\tPRIu64 \" deleg\u003d%d\",\n→ to be replaced with:\n    + \t\t\t\t\t\"Stashed Ceph deleg Fh %p for fileid\u003d%\" PRIu64\n    + \t\t\t\t\t\" deleg\u003d%d\",",
+      "revId": "83c5f59c4017dfe0856f38be25f6eb66f1fee590",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22b9e11e_a87d992a",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 3219,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-11T07:24:19Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\t\"Holding Ceph deleg Fh %p across CLOSE for fileid\u003d%\"\n    - \t\t\tPRIu64,\n→ to be replaced with:\n    + \t\t\t\"Holding Ceph deleg Fh %p across CLOSE for fileid\u003d%\" PRIu64,",
+      "revId": "83c5f59c4017dfe0856f38be25f6eb66f1fee590",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
