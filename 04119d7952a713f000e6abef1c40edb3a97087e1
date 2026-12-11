@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "120b96a4_8c418d3a",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 2878,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-11T00:11:39Z",
+      "side": 1,
+      "message": "Move PRIu64 to the next line.",
+      "parentUuid": "619ba594_3e10ebd5",
+      "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c660103_62f9bfbd",
         "filename": "src/FSAL/FSAL_CEPH/handle.c",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-10T16:06:06Z",
       "side": 1,
       "message": "WARNING: line length of 86 exceeds 80 columns\n+\t\t\t\t\t\"Stashed Ceph deleg Fh %p for fileid\u003d%\" PRIu64",
+      "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "790c1c23_cf53d0c1",
+        "filename": "src/FSAL/FSAL_CEPH/handle.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 2911,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-11T00:11:39Z",
+      "side": 1,
+      "message": "Move PRIu64 to the next line.",
+      "parentUuid": "2c660103_62f9bfbd",
       "revId": "04119d7952a713f000e6abef1c40edb3a97087e1",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
