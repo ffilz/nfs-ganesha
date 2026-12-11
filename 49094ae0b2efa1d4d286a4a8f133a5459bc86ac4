@@ -33,6 +33,24 @@
       "message": "@ffilzlnx@mindspring.com @raprasad@redhat.com\n\nWould you be open to a follow-up patch that adds a separate, opt-in setting for buffered writes when the file offset or length is unaligned?\n\nWith `ODirect \u003d true` alone, writes would still be strict. If the new setting is also enabled, Ganesha would select buffered I/O before issuing those unaligned writes. Aligned writes and all reads would keep their current behavior, and errors such as `EIO` or `ENOSPC` would still surface.\n\nWe use a similar fallback in an internal build.",
       "revId": "49094ae0b2efa1d4d286a4a8f133a5459bc86ac4",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d161696_8d53af83",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-11T00:28:20Z",
+      "side": 1,
+      "message": "Yes, I think that would be good.",
+      "parentUuid": "b74e189b_672c8ea6",
+      "revId": "49094ae0b2efa1d4d286a4a8f133a5459bc86ac4",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
