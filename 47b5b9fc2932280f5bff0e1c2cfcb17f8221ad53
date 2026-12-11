@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a13182e_c08d2ac7",
+        "filename": "src/include/gsh_config.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 574,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-11T14:21:00Z",
+      "side": 1,
+      "message": "WARNING: line length of 83 exceeds 80 columns\n+\t/** Optional comma-separated name\u003dvalue labels for the metrics endpoint. */",
+      "revId": "47b5b9fc2932280f5bff0e1c2cfcb17f8221ad53",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "280130fc_d48ceead",
+        "filename": "src/support/nfs_read_conf.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 542,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-11T14:21:00Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tnfs_core_param, rpc.tcp_zerocopy_enabled),\n    - \t\t\tNFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,\n→ to be replaced with:\n    + \t\t       nfs_core_param, rpc.tcp_zerocopy_enabled),\n    + \t\t       NFS_TCP_ZEROCOPY_MIN_BYTES, nfs_core_param,",
+      "revId": "47b5b9fc2932280f5bff0e1c2cfcb17f8221ad53",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
