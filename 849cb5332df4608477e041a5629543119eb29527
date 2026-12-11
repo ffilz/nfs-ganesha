@@ -51,6 +51,24 @@
       "parentUuid": "5a56ad7e_770156e4",
       "revId": "849cb5332df4608477e041a5629543119eb29527",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "395f4368_b729061d",
+        "filename": "src/FSAL/FSAL_RGW/export.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1019837
+      },
+      "writtenOn": "2026-12-11T12:43:55Z",
+      "side": 1,
+      "message": "Fixed — added the missing blank line after the `slash` declaration",
+      "parentUuid": "d0b447cb_fe091786",
+      "revId": "849cb5332df4608477e041a5629543119eb29527",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
