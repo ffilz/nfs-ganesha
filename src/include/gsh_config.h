@@ -571,6 +571,8 @@ typedef struct nfs_core_param {
 	sockaddr_t monitoring_addr;
 	/** Monitoring port number. */
 	uint16_t monitoring_port;
+	/** Optional comma-separated name=value labels for the metrics endpoint. */
+	char *monitoring_labels;
 	/** Enable creating metrics labels on the fly based on client-ip,
 	 * export name, etc.
 	 * Provides more debugging information, but significantly reduces
