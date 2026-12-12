@@ -339,8 +339,6 @@ struct hash_table *hashtable_init(struct hash_param *hparam)
 	uint32_t index = 0;
 	/* Hash partition */
 	struct hash_partition *partition = NULL;
-	/* The number of fully initialized partitions */
-	uint32_t completed = 0;
 
 	ht = gsh_calloc(1, sizeof(struct hash_table) +
 			   (sizeof(struct hash_partition) *
@@ -365,8 +363,6 @@ struct hash_table *hashtable_init(struct hash_param *hparam)
 		if (hparam->flags & HT_FLAG_CACHE)
 			partition->cache = gsh_calloc(1, cache_page_size(ht),
 						      MEM_COMP_HASHTABLE);
-
-		completed++;
 	}
 
 	return ht;
