@@ -33,6 +33,24 @@
       "message": "sal_functions.h still documents delegrecall_impl_per_state without noting it never applies the lock-hint skip. Can we please change it?\n\nDid you get a chance to run nfstest recall24 after this change?\n\nhttps://github.com/kofemann/nfstest/blob/master/test/nfstest_delegation#L149",
       "revId": "fd07c71de24ff4560d1d6d5bbf66ba768c37347f",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fae7e634_a614fb6d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-12T08:28:34Z",
+      "side": 1,
+      "message": "Hi Suhas — added comment to sal_functions.h.\n\nI wasn’t aware if nfstest, but have now added to my test protocol, which helped me find more issues -- thank you!\n\nrecall24 for NFSv4.1 passes with this patch (1265346). For NFSv4.0, recall24 needed 1265742. On Gluster, recall24 also needed 1265743 to 1265745. With the series up to 1265750, recall24 passes at NFSv4.0, 4.1 and 4.2 on Gluster, and at NFSv4.0 and 4.1 on Ceph. On Ceph at NFSv4.2, nfstest reports the RFC 9754 READ_ATTRS_DELEG delegation as not granted, because nfstest doesn\u0027t know that delegation type yet.",
+      "parentUuid": "f74ad663_0ce713b0",
+      "revId": "fd07c71de24ff4560d1d6d5bbf66ba768c37347f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }

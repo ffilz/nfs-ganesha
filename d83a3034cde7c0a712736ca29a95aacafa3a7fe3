@@ -16,6 +16,24 @@
       "message": "When updating a patch in a \"branch\" please push the branch head otherwise, if you look in the relation change you see (Indirect relation) or (not current).\n\nWhen I merge related patches like this, I checkout the head patch and rebase rather than cherry picking each individual patch (saves a lot of time).",
       "revId": "d83a3034cde7c0a712736ca29a95aacafa3a7fe3",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "899a840f_fe0687ed",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-12T08:28:34Z",
+      "side": 1,
+      "message": "Apologies!  I hope I have fixed now.",
+      "parentUuid": "0434f8e6_ed40f272",
+      "revId": "d83a3034cde7c0a712736ca29a95aacafa3a7fe3",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
