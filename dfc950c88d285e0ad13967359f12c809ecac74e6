@@ -123,6 +123,24 @@
       "parentUuid": "bfcf59ec_ab6223d8",
       "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1909bb49_a01c48fa",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-13T22:17:47Z",
+      "side": 1,
+      "message": "Hi Frank -- I have submitted all the patches for pynfs.\n\nThey are in my GitHub: https://github.com/linux-nfs/pynfs/compare/testing...evan314159:pynfs:ported40\n\npynfs:testing had moved on while I was working. This is rebased on current pynfs:testing, and some test numbers have changed.",
+      "parentUuid": "4ac2c675_40ffb2b4",
+      "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
