@@ -16,6 +16,23 @@
       "message": "recheck gatecheck",
       "revId": "a9b8af98df0ebe79237c92d2a7cc09f65ba5914a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08baa019_a0347b5d",
+        "filename": "src/include/ip_utils.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-14T21:34:04Z",
+      "side": 1,
+      "message": "Oh, this function may be unfortunately named... Because I\u0027m adding a function in libntirpc socketaddr_len that returns the size of the whole address (several places need it in copying socket addresses). That said, since socket_addr returns the address of the actual address portion, this function as fixed below is indeed correct...\n\nShould we rename this function to make it more clear?\n\nThe socket_addr function may be unfortunately named also.\n\nAnd the function really only works/makes sense for IP addresses.\n\nmaybe socket_ip_addr and socket_ip_addr_len?\u003e",
+      "revId": "a9b8af98df0ebe79237c92d2a7cc09f65ba5914a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
