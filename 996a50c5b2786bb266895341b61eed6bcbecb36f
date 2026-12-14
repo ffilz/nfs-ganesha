@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5c616848_8905ac5d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040079
+      },
+      "writtenOn": "2026-12-14T21:41:03Z",
+      "side": 1,
+      "message": "I tested the strict `ODirect \u003d true` build from patch set 4 (`49094ae`) on Linux/ext4.\n\n1. **Mixed access over NFSv4.2/TCP.** A local buffered descriptor and an NFS direct-I/O client could each read back the other’s writes to the same file. Concurrent writes to disjoint 4 KiB ranges of that file also passed data verification, with 16 writes on each path.\n2. **NFSv4.2/RDMA.** The client mounted with `proto\u003drdma` over RoCE. Aligned 4 KiB writes and direct read-back passed. Each unaligned case (offset, length, and both) reached the server and returned `EINVAL`. The file’s SHA-256 stayed the same. The same three writes succeeded in the TCP control with `ODirect \u003d false`.\n\nA write to an aligned file range also succeeded with the client buffer offset by one byte. The server log recorded zero bounce-buffer allocations from `vfs_prepare_io`, so we still need direct coverage of that branch.",
+      "parentUuid": "821a6b3c_e8a728ba",
+      "revId": "996a50c5b2786bb266895341b61eed6bcbecb36f",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f3ce2eb5_aa02a36b",
         "filename": "src/FSAL/FSAL_VFS/file.c",
         "patchSetId": 3
