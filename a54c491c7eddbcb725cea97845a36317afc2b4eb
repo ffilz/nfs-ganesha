@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1cce8104_67a5bfb1",
+        "filename": "src/FSAL/Stackable_FSALs/FSAL_MDCACHE/mdcache_file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 942,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-14T10:14:58Z",
+      "side": 1,
+      "message": "Comments added",
+      "parentUuid": "33cb8cb5_d6921642",
+      "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "22d6a5be_67d6d6db",
         "filename": "src/Protocols/NFS/nfs4_Compound.c",
         "patchSetId": 1
@@ -48,6 +66,24 @@
       "writtenOn": "2026-12-10T17:45:23Z",
       "side": 1,
       "message": "why only read access here? Maybe a comment.",
+      "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91002dbb_759b90ab",
+        "filename": "src/Protocols/NFS/nfs4_Compound.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 553,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-14T10:14:58Z",
+      "side": 1,
+      "message": "This is not required as its a OP not supported.",
+      "parentUuid": "22d6a5be_67d6d6db",
       "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
