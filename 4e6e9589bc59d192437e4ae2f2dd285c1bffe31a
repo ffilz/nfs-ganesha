@@ -16,6 +16,23 @@
       "message": "This overlaps with https://review.gerrithub.io/c/ffilz/nfs-ganesha/+/1265388\n\n1265388 removes ceph_join_deleg() and the recall-callback path that returns the libcephfs delegation with CEPH_DELEGATION_NONE. After that change, the queued join job this patch protects no longer exists.\n\nUntil 1265388 lands, this remains a useful fix for the use-after-free on the current join path. If both are kept, they will conflict in src/FSAL/FSAL_CEPH/handle.c and src/FSAL/FSAL_CEPH/internal.h, and the later series will need a rebase.\n\nFrank and Evan, please advise how you would like these ordered.",
       "revId": "4e6e9589bc59d192437e4ae2f2dd285c1bffe31a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6d563d3_fd04106c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038958
+      },
+      "writtenOn": "2026-12-14T15:55:05Z",
+      "side": 1,
+      "message": "recheck gatecheck",
+      "revId": "4e6e9589bc59d192437e4ae2f2dd285c1bffe31a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
