@@ -1757,16 +1757,30 @@ void fd_lru_run(struct fridgethr_context *ctx)
 void bump_fd_lru(struct fsal_fd *fsal_fd)
 {
 	if (fsal_fd->fd_type == FSAL_FD_GLOBAL) {
+		int32_t count;
+		bool bump = false;
+
 		PTHREAD_MUTEX_lock(&fsal_fd_mutex);
 
-		glist_del(&fsal_fd->fd_lru);
-		glist_add(&fsal_fd_global_lru, &fsal_fd->fd_lru);
+		if (!glist_null(&fsal_fd->fd_lru)) {
+			glist_del(&fsal_fd->fd_lru);
+			glist_add(&fsal_fd_global_lru, &fsal_fd->fd_lru);
+			count = atomic_fetch_int32_t(&fsal_fd_global_counter);
+			bump = true;
+		}
 
 		PTHREAD_MUTEX_unlock(&fsal_fd_mutex);
-		LogFullDebug(
-			COMPONENT_FSAL,
-			"Inserted fsal_fd(%p) to fd_global_lru with count(%d)",
-			fsal_fd, atomic_fetch_int32_t(&fsal_fd_global_counter));
+
+		if (bump)
+			LogFullDebug(
+				COMPONENT_FSAL,
+				"Bumped fsal_fd %p to fd_global_lru with count "
+				"%" PRIi32,
+				fsal_fd, count);
+		else
+			LogFullDebug(COMPONENT_FSAL,
+				     "fsal_fd %p (bump race with release)",
+				     fsal_fd);
 	}
 }
 
