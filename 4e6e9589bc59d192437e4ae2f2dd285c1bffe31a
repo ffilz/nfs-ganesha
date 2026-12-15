@@ -51,6 +51,24 @@
       "parentUuid": "7481eca5_60632864",
       "revId": "4e6e9589bc59d192437e4ae2f2dd285c1bffe31a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05b7e2a1_b450820f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-15T10:35:31Z",
+      "side": 1,
+      "message": "Thanks Evan.\n\nAgreed — please abandon this change in favor of\nhttps://review.gerrithub.io/c/ffilz/nfs-ganesha/+/1265388\nThat patch removes ceph_join_deleg() and the recall-callback\nCEPH_DELEGATION_NONE path, so the queued join job this patch\nprotects no longer exists.",
+      "parentUuid": "c029cb32_49879ac7",
+      "revId": "4e6e9589bc59d192437e4ae2f2dd285c1bffe31a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
