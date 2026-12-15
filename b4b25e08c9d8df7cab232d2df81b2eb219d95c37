@@ -16,6 +16,24 @@
       "message": "The hang description for write delegations + client_oc\u003dfalse looks plausible, but can you point to a reference for this? That would help confirm whether client_oc\u003dtrue is always required, or only on certain libcephfs versions / configs.\n\nAlso, the sample ceph.conf note sits above # Delegations \u003d R;, which is read-only. Worth moving it next to write/readwrite delegations and/or adding a commented client_oc under the CEPH {} block where the option is actually set.",
       "revId": "b4b25e08c9d8df7cab232d2df81b2eb219d95c37",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "104ef783_fc4585b7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-15T11:30:34Z",
+      "side": 1,
+      "message": "Hi Suhas,\n\nReference: I had another look and found Ceph fixed this upstream in tracker issue 73298 (https://tracker.ceph.com/issues/73298, commit d7eca69a5b88). With client_oc\u003dfalse, Client::_fsync waits for the Fb cap ref count to reach zero, and a write delegation holds one of those references, so a FILE_SYNC WRITE from the delegation holder hangs. libcephfs 20.2.2 and 21.0.0 and later have the fix. I saw the hang on libcephfs 18.2.7 (Debian trixie) with client_oc false, where pynfs DELEG27 to DELEG32 time out. On libcephfs 20.2.5 (Debian forky) with client_oc unset and write delegations enabled, the same tests pass. So client_oc \u003d true is needed only on libcephfs before 20.2.2. The upstream fix covers synchronous fsync only, and I tested only those six tests, so the docs say only what has been tested.\n\nSample config: Done in the new patchset. The note now sits next to the write-delegation text, and a commented client_oc sits under CEPH {}. The man page and commit message are updated to match.",
+      "parentUuid": "5aec5709_26eabb4f",
+      "revId": "b4b25e08c9d8df7cab232d2df81b2eb219d95c37",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
