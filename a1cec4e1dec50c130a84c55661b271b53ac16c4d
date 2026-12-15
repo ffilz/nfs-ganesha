@@ -34,6 +34,24 @@
       "parentUuid": "4b7be525_235120b9",
       "revId": "a1cec4e1dec50c130a84c55661b271b53ac16c4d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6cd051f_ff152973",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1363,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T22:24:07Z",
+      "side": 1,
+      "message": "We probably should eventually cap FSAL_FD_TEMP (I might have even said so when I introduced the accounting...), but now that you\u0027re using that accounting, we don\u0027t have to deal with that here.\n\nWe would have to decide exactly how to do that, we\u0027d probably have to block before the open (no sense blocking before the open...). A problem for another day.\n\nAt least with the accounting we can more easily track what\u0027s going on...\n\nHmm, the accounting code should also try to capture the peak of each fd count...",
+      "parentUuid": "098253c0_1ec3e4d3",
+      "revId": "a1cec4e1dec50c130a84c55661b271b53ac16c4d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
