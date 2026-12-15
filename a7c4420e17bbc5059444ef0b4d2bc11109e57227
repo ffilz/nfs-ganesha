@@ -33,6 +33,24 @@
       "message": "Is anyone actually using FSAL_GLUSTER?",
       "revId": "a7c4420e17bbc5059444ef0b4d2bc11109e57227",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "294bd9cd_1f76e834",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-15T00:44:58Z",
+      "side": 1,
+      "message": "I only use VFS for myself, but built a lab testbench with Gluster and Ceph to make sure changes workd cross-FSAL.  It would be easier to QA with fewer supported FSAL.  XFS seems the least useful.",
+      "parentUuid": "50a57236_3a279f41",
+      "revId": "a7c4420e17bbc5059444ef0b4d2bc11109e57227",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
