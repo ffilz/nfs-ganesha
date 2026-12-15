@@ -53,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "05fb5099_61c10ee2",
+        "filename": "src/FSAL/Stackable_FSALs/FSAL_MDCACHE/mdcache_file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 942,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T00:40:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1cce8104_67a5bfb1",
+      "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "22d6a5be_67d6d6db",
@@ -84,6 +102,24 @@
       "side": 1,
       "message": "This is not required as its a OP not supported.",
       "parentUuid": "22d6a5be_67d6d6db",
+      "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1641447f_cb69f045",
+        "filename": "src/Protocols/NFS/nfs4_Compound.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 553,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T00:40:40Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "91002dbb_759b90ab",
       "revId": "a54c491c7eddbcb725cea97845a36317afc2b4eb",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
