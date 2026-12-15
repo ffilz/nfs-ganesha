@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "91e6c93e_68faab9e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038859
+      },
+      "writtenOn": "2026-12-15T10:11:00Z",
+      "side": 1,
+      "message": "Review comments incorporated in Patchset#2",
+      "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "89bc336a_8f0662d2",
@@ -20,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d428926c_d3dd123d",
+        "filename": "src/Protocols/NFS/nfs4_op_lock.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 676,
+      "author": {
+        "id": 1038859
+      },
+      "writtenOn": "2026-12-15T10:11:00Z",
+      "side": 1,
+      "message": "Allocation failure does not return here. gsh_calloc() aborts, so a NULL from create_nfs4_owner() is not out of memory. The new enum nfs4_owner_note tells the two real cases apart, and LOCK no longer picks the status from the minor version:\n\nNFS4_OWNER_NOTE_NONE means the owner hash table lookup or insert failed. LOCK returns NFS4ERR_RESOURCE for both minor versions.\nNFS4_OWNER_NOTE_BAD_SEQID is v4.0 only: this lock owner already holds locks for another open. LOCK returns NFS4ERR_BAD_SEQID, per RFC 7530 Section 16.10.",
+      "parentUuid": "89bc336a_8f0662d2",
+      "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e6246bc6_b01c9e92",
         "filename": "src/SAL/nfs4_owner.c",
         "patchSetId": 1
@@ -31,6 +66,24 @@
       "writtenOn": "2026-12-11T00:35:19Z",
       "side": 1,
       "message": "Hmm, not sure how many FSALs associate locks with the open owner\u0027s open file, but that might present a problem. I think this is OK for FSAL_VFS because each lock stateid has it\u0027s own open FD to hold the locks, so that FD just follows the association of the related owner.",
+      "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ffc01c51_aee743f9",
+        "filename": "src/SAL/nfs4_owner.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 490,
+      "author": {
+        "id": 1038859
+      },
+      "writtenOn": "2026-12-15T10:11:00Z",
+      "side": 1,
+      "message": "I checked every lock_op2. VFS (including XFS), GPFS, Ceph (USE_FSAL_CEPH_SETLK), SaunaFS, and LizardFS call fsal_start_io() with open_for_locks true. The byte-range lock is on the lock state\u0027s own fd, so that fd follows the lock state when the open association moves. Those FSALs set fs_info.lock_stateid_has_own_fd.\n\nFSAL_GLUSTER is the NFSv4 exception. open_for_locks is true only for an NLM lock state. An NFSv4 LOCK or LOCKU uses the fd of the open named by openstate_key, so lock_stateid_has_own_fd stays false. If that lock state already has locks and this LOCK names another open, the patch does not move openstate_key and returns NFS4ERR_RESOURCE.\n\nOn v4.1, create_nfs4_owner() no longer changes so_related_owner while locks are held. nfs4_op_lock() does that after the lock is granted, and only when lock_stateid_has_own_fd is true or the lock state has an empty lock list. MDCACHE and FSAL_NULL forward lock_op2; the check follows sub_export to the FSAL that takes the lock.",
+      "parentUuid": "e6246bc6_b01c9e92",
       "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
