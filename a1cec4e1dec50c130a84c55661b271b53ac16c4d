@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b7be525_235120b9",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1363,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T00:10:18Z",
+      "side": 1,
+      "message": "Should this be counted in the fsal_fd_count? What is the cost in fds for one per I/O (we have circumstances where ulimit on fds is being exhausted so I\u0027m starting to be more sensitive to fd usage)?",
+      "revId": "a1cec4e1dec50c130a84c55661b271b53ac16c4d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
