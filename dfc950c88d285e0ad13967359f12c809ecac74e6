@@ -159,6 +159,24 @@
       "parentUuid": "1909bb49_a01c48fa",
       "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb0a12d3_1a6d4864",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-15T01:43:37Z",
+      "side": 1,
+      "message": "Hi Frank -- I believe I ported all of the ones that were missing and are relevant to 4.1, and submitted to upstream.  I haven\u0027t had feedback yet but it was only on the weekend and I submitted many patches.  In the meantime you can use out of my GitHub: https://github.com/evan314159/pynfs/tree/ported40",
+      "parentUuid": "d08db66c_ba975265",
+      "revId": "dfc950c88d285e0ad13967359f12c809ecac74e6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
