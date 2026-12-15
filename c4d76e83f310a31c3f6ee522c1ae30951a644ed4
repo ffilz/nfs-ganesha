@@ -87,6 +87,24 @@
       "message": "It was a useful experiement to explore pnfs with on cephfs in 2010 (when this was developed), but the striping models in nfsv4.1files and flexfiles don\u0027t have a tractable mapping onto crush placement.  We need a design level solution to address that.",
       "revId": "c4d76e83f310a31c3f6ee522c1ae30951a644ed4",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "da533789_e6b82b9e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T00:56:37Z",
+      "side": 1,
+      "message": "Hmm, maybe submit clean, with a fresh Change-Id, when I cherry pick this, I get merge conflicts. It really looks like you need both patches.",
+      "parentUuid": "470f1287_461e2c0f",
+      "revId": "c4d76e83f310a31c3f6ee522c1ae30951a644ed4",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
