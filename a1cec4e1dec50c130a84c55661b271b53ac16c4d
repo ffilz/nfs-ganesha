@@ -16,6 +16,24 @@
       "message": "Should this be counted in the fsal_fd_count? What is the cost in fds for one per I/O (we have circumstances where ulimit on fds is being exhausted so I\u0027m starting to be more sensitive to fd usage)?",
       "revId": "a1cec4e1dec50c130a84c55661b271b53ac16c4d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "098253c0_1ec3e4d3",
+        "filename": "src/FSAL/FSAL_VFS/file.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1363,
+      "author": {
+        "id": 1040079
+      },
+      "writtenOn": "2026-12-15T09:11:54Z",
+      "side": 1,
+      "message": "Patch set 2 now uses the existing `FSAL_FD_TEMP` accounting. Each write that takes the buffered path holds one extra FD from `open()` through the write and any `fsync()` for a stable write.\n\nIn a focused 32-writer test, 32 extra OS FDs were open at the same time. The FSAL temporary count rose by 32 and returned to baseline after completion. The harness uses the actual VFS write function and FSAL accounting with real FDs and stubbed NFS request setup. I also checked accounting on the injected open, credential, write, fsync, and close errors.\n\nThe current LRU limit checks the global FD count. Would you also want a cap on concurrent fallback writes?",
+      "parentUuid": "4b7be525_235120b9",
+      "revId": "a1cec4e1dec50c130a84c55661b271b53ac16c4d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
