@@ -53,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad6c17d5_7e7f0429",
+        "filename": "src/Protocols/NFS/nfs4_op_lock.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 676,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T23:29:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d428926c_d3dd123d",
+      "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e6246bc6_b01c9e92",
@@ -84,6 +102,24 @@
       "side": 1,
       "message": "I checked every lock_op2. VFS (including XFS), GPFS, Ceph (USE_FSAL_CEPH_SETLK), SaunaFS, and LizardFS call fsal_start_io() with open_for_locks true. The byte-range lock is on the lock state\u0027s own fd, so that fd follows the lock state when the open association moves. Those FSALs set fs_info.lock_stateid_has_own_fd.\n\nFSAL_GLUSTER is the NFSv4 exception. open_for_locks is true only for an NLM lock state. An NFSv4 LOCK or LOCKU uses the fd of the open named by openstate_key, so lock_stateid_has_own_fd stays false. If that lock state already has locks and this LOCK names another open, the patch does not move openstate_key and returns NFS4ERR_RESOURCE.\n\nOn v4.1, create_nfs4_owner() no longer changes so_related_owner while locks are held. nfs4_op_lock() does that after the lock is granted, and only when lock_stateid_has_own_fd is true or the lock state has an empty lock list. MDCACHE and FSAL_NULL forward lock_op2; the check follows sub_export to the FSAL that takes the lock.",
       "parentUuid": "e6246bc6_b01c9e92",
+      "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "24824c27_bc4fa9b3",
+        "filename": "src/SAL/nfs4_owner.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 490,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T23:29:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ffc01c51_aee743f9",
       "revId": "8dd4a763acb3161ff29b7e5b0cf339af6a73e48a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
