@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a10d320b_d91007df",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T22:00:07Z",
+      "side": 1,
+      "message": "One comment from me, and please address the clang-format issues.",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "41a00cd2_1136574b",
         "filename": "src/Protocols/XDR/xdr_mount.c",
         "patchSetId": 2
@@ -133,6 +150,23 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "WARNING: line length of 83 exceeds 80 columns\n+/* Must match xdrref_proc_t (bool, not bool_t) for -Wincompatible-pointer-types. */",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b91ebe81_b6d5c297",
+        "filename": "src/Protocols/XDR/xdr_nfsacl.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-15T22:00:07Z",
+      "side": 1,
+      "message": "Should we validate the count before XDR for encode/free?",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
