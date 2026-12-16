@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d52cd5c0_03909595",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a10d320b_d91007df",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "41a00cd2_1136574b",
         "filename": "src/Protocols/XDR/xdr_mount.c",
         "patchSetId": 2
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t   (u_int)sizeof(struct groupnode),\n    - \t\t\t\t   1, xdr_groupnode_x_ref))\n→ to be replaced with:\n    + \t\t\t\t   (u_int)sizeof(struct groupnode), 1,\n    + \t\t\t\t   xdr_groupnode_x_ref))",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4d52daa_eb4f3d22",
+        "filename": "src/Protocols/XDR/xdr_mount.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "41a00cd2_1136574b",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -54,6 +90,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "93862d82_9458bc3e",
+        "filename": "src/Protocols/XDR/xdr_mount.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5907953d_a47e2b72",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1095257f_312d852e",
         "filename": "src/Protocols/XDR/xdr_mount.c",
         "patchSetId": 2
@@ -65,6 +119,24 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t   (u_int)sizeof(struct mountbody),\n    - \t\t\t\t   1, xdr_mountbody_x_ref))\n→ to be replaced with:\n    + \t\t\t\t   (u_int)sizeof(struct mountbody), 1,\n    + \t\t\t\t   xdr_mountbody_x_ref))",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8e56064_fde75d98",
+        "filename": "src/Protocols/XDR/xdr_mount.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1095257f_312d852e",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -88,6 +160,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5a4188b1_652c6db5",
+        "filename": "src/Protocols/XDR/xdr_nfs23.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 1392,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6057088d_3cab6d9d",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0bad3b8e_21aa0f08",
         "filename": "src/Protocols/XDR/xdr_nfs23.c",
         "patchSetId": 2
@@ -99,6 +189,24 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t   (u_int)sizeof(struct entry3),\n    - \t\t\t\t   1, xdr_entry3_x_ref))\n→ to be replaced with:\n    + \t\t\t\t   (u_int)sizeof(struct entry3), 1,\n    + \t\t\t\t   xdr_entry3_x_ref))",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "59635303_ff56491d",
+        "filename": "src/Protocols/XDR/xdr_nfs23.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 1417,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0bad3b8e_21aa0f08",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -122,6 +230,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b5d27656_465da10f",
+        "filename": "src/Protocols/XDR/xdr_nfs23.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 1590,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a44b4487_3d950f8e",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0ce3188a_af8aeb16",
         "filename": "src/Protocols/XDR/xdr_nfs23.c",
         "patchSetId": 2
@@ -133,6 +259,24 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\t\t   (u_int)sizeof(struct entryplus3),\n    - \t\t\t\t   1, xdr_entryplus3_x_ref))\n→ to be replaced with:\n    + \t\t\t\t   (u_int)sizeof(struct entryplus3), 1,\n    + \t\t\t\t   xdr_entryplus3_x_ref))",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "85d29202_68f72ad5",
+        "filename": "src/Protocols/XDR/xdr_nfs23.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 1615,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ce3188a_af8aeb16",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -156,6 +300,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e4e1b1e2_fee0b065",
+        "filename": "src/Protocols/XDR/xdr_nfsacl.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "501e838e_22a225e8",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b91ebe81_b6d5c297",
         "filename": "src/Protocols/XDR/xdr_nfsacl.c",
         "patchSetId": 2
@@ -167,6 +329,24 @@
       "writtenOn": "2026-12-15T22:00:07Z",
       "side": 1,
       "message": "Should we validate the count before XDR for encode/free?",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03474091_b6b63cfe",
+        "filename": "src/Protocols/XDR/xdr_nfsacl.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "On ENCODE/FREE, check acl-\u003ecount against outer_count / max before xdr_nfs3_uint32. On DECODE, checking after reading the wire count.",
+      "parentUuid": "b91ebe81_b6d5c297",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -190,6 +370,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "dddb2279_1d32e1ae",
+        "filename": "src/include/nfsv41.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 6579,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "20636208_c08f6c7b",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5557b53d_28c6cb05",
         "filename": "src/include/nfsv41.h",
         "patchSetId": 2
@@ -201,6 +399,24 @@
       "writtenOn": "2026-12-15T21:33:10Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \tif (!xdr_pointer(xdrs, (void **)\u0026objp-\u003eentries, sizeof(entry4),\n    - \t\t\t 1, xdr_entry4_ref))\n→ to be replaced with:\n    + \tif (!xdr_pointer(xdrs, (void **)\u0026objp-\u003eentries, sizeof(entry4), 1,\n    + \t\t\t xdr_entry4_ref))",
+      "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f9299f20_5bcb5cc1",
+        "filename": "src/include/nfsv41.h",
+        "patchSetId": 2
+      },
+      "lineNbr": 6605,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-16T10:12:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5557b53d_28c6cb05",
       "revId": "d5807bd3838aa077cc5988864cc18387a20b191d",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
