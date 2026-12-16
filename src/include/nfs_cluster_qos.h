@@ -89,6 +89,9 @@ typedef struct cqos_nodes_info {
 	sockaddr_t node_addr;
 	struct avltree_node cqos_avl_node;
 	int32_t subscribed_ops;
+	/* What the node has published, by read/write */
+	cqos_usage_t bw_usage[QOS_OP_TYPES];
+	cqos_usage_t iops_usage[QOS_OP_TYPES];
 } cqos_nodes_info_t;
 
 int cqos_addr_cmpf(const struct avltree_node *lhs,
