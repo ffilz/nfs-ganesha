@@ -285,6 +285,21 @@ static void rados_ng_read_recov_clids_takeover(nfs_grace_start_t *gsp)
 		LogDebugAlt(COMPONENT_CLIENTID, COMPONENT_RECOVERY,
 			    "Recovery object in use %s",
 			    rados_recov_oid->gr_val);
+
+		/*
+		 * Spool the changes until the grace period is done. What is
+		 * committed then is the clients that have come back: clearing
+		 * the object at the end of the grace period instead would
+		 * forget them too, and they could reclaim nothing when this
+		 * server restarts again.
+		 */
+		PTHREAD_MUTEX_lock(&grace_op_lock);
+		if (grace_op == NULL) {
+			grace_op = rados_create_write_op();
+			rados_write_op_omap_clear(grace_op);
+		}
+		PTHREAD_MUTEX_unlock(&grace_op_lock);
+
 		rados_ng_read_recov_clids_recover();
 		return;
 	}
@@ -359,35 +374,49 @@ static void rados_ng_cleanup_old(void)
 	}
 	PTHREAD_MUTEX_lock(&grace_op_lock);
 
-	/* Create new grace_op to spool changes until grace period is done */
-	grace_op = rados_create_write_op();
-	rados_write_op_omap_clear(grace_op);
-
-	/* Commit pregrace transaction */
-	if (!takeover) {
+	/* Our own restart: commit what was spooled since the grace period
+	 * started, which replaces the clients of before by those that have
+	 * come back.
+	 */
+	if (grace_op != NULL) {
 		rcu_read_lock();
 		recov_oid = gsh_refstr_get(rcu_dereference(rados_recov_oid));
 		rcu_read_unlock();
 		LogDebugAlt(COMPONENT_CLIENTID, COMPONENT_RECOVERY,
-			    "Recovery object to be cleaned %s",
+			    "Recovery object to be committed %s",
 			    recov_oid->gr_val);
 		ret = rados_write_op_operate(grace_op, rados_recov_io_ctx,
 					     recov_oid->gr_val, NULL, 0);
 		gsh_refstr_put(recov_oid);
-	} else {
+		if (ret < 0) {
+			LogEvent(
+				COMPONENT_RECOVERY,
+				"Failed to commit grace period transactions: %s",
+				strerror(-ret));
+		}
+		rados_release_write_op(grace_op);
+		grace_op = NULL;
+	}
+
+	/* A takeover: the clients that came over are in our own object by
+	 * now, forget those of the node that was taken over.
+	 */
+	if (takeover) {
+		rados_write_op_t op = rados_create_write_op();
+
+		rados_write_op_omap_clear(op);
 		LogDebugAlt(COMPONENT_CLIENTID, COMPONENT_RECOVERY,
 			    "Recovery object to be cleaned %s",
 			    object_takeover);
-		ret = rados_write_op_operate(grace_op, rados_recov_io_ctx,
+		ret = rados_write_op_operate(op, rados_recov_io_ctx,
 					     object_takeover, NULL, 0);
+		if (ret < 0) {
+			LogEvent(COMPONENT_RECOVERY, "Failed to clean %s: %s",
+				 object_takeover, strerror(-ret));
+		}
+		rados_release_write_op(op);
+		takeover = false;
 	}
-	if (ret < 0) {
-		LogEvent(COMPONENT_RECOVERY,
-			 "Failed to commit grace period transactions: %s",
-			 strerror(ret));
-	}
-	rados_release_write_op(grace_op);
-	grace_op = NULL;
 	PTHREAD_MUTEX_unlock(&grace_op_lock);
 }
 
