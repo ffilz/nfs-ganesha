@@ -16,6 +16,24 @@
       "message": "@raprasad@redhat.com defect is intialized to false and its value was never modified. So we can remove this variable and directly return false instead?",
       "revId": "a5c51bea4593aa00b3ea5058bae5f34e6ef680f1",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87d8446e_15efc589",
+        "filename": "src/FSAL/Stackable_FSALs/FSAL_MDCACHE/mdcache_lru.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 702,
+      "author": {
+        "id": 1017959
+      },
+      "writtenOn": "2026-12-16T12:26:13Z",
+      "side": 1,
+      "message": "\u003e @raprasad@redhat.com defer variable is intialized to false and its value was never modified. So we can remove this variable and directly return false instead?",
+      "parentUuid": "60e9d5a4_37742b4f",
+      "revId": "a5c51bea4593aa00b3ea5058bae5f34e6ef680f1",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
