@@ -23,13 +23,25 @@
  * ---------------------------------------
  */
 
+#include <fcntl.h>
+#include <poll.h>
+#include <netinet/tcp.h>
 #include "nfs_core.h"
+#include "nfs_init.h"
 #include "cqos.h"
 #include "nfs_cluster_qos.h"
 #include "nfs_qos.h"
 #include "gsh_reflist.h"
 
-#define CQOS_MAX_RETRIES 1
+/* How long a connection attempt may take, and the least time between two */
+#define CQOS_CONNECT_TIMEOUT (1 * USEC_IN_SEC)
+#define CQOS_CONNECT_RETRY (1 * USEC_IN_SEC)
+
+/* Unanswered messages in a row after which a connection is given up */
+#define CQOS_MAX_TIMEOUTS 5
+
+/* Bound on how long the kernel may hold unacknowledged or unsent data */
+#define CQOS_SEND_TIMEOUT_SEC 1
 
 /* If there is no I/O for UNSUB time, then unsubscribe */
 #define CQOS_UNSUB_TIME (1 * USEC_IN_SEC)
@@ -415,6 +427,26 @@ static void unsubscribe_optype_from_node(qos_class_t *class_ptr,
 	if (node_info->subscribed_ops == 0) {
 		cqos_avl_node_remove(&class_ptr->cqos_subnodes,
 				     &node_info->cqos_avl_node);
+		gsh_free(node_info, MEM_COMP_QOS);
+	}
+	PTHREAD_MUTEX_unlock(&class_ptr->lock);
+}
+
+/**
+ * This function frees all subscribed nodes of a class that is going away.
+ *
+ * @param [in] class Pointer to the qos_class_t of the export/client qos class
+ */
+void cqos_free_subnodes(qos_class_t *class_ptr)
+{
+	struct avltree_node *node;
+
+	PTHREAD_MUTEX_lock(&class_ptr->lock);
+	while ((node = avltree_first(&class_ptr->cqos_subnodes)) != NULL) {
+		cqos_avl_node_remove(&class_ptr->cqos_subnodes, node);
+		gsh_free(avltree_container_of(node, cqos_nodes_info_t,
+					      cqos_avl_node),
+			 MEM_COMP_QOS);
 	}
 	PTHREAD_MUTEX_unlock(&class_ptr->lock);
 }
@@ -545,26 +577,134 @@ void cluster_qos_process(cluster_qos_msg *cluster_qos_msg)
  *********************************************************************/
 
 /**
- * This function checks if the socket to destination system
- * is ready to send the data. It will ensure tcp connection
- * still exists and ready to send message
+ * This function takes a reference to the current list of cluster nodes.
+ *
+ * The RCU read lock keeps populate_cqos_hosts() from dropping the list
+ * between reading the pointer and taking the reference.
+ *
+ * @return the list, to be released with gsh_reflist_put(), or NULL.
  */
-static bool cqos_ensure_evchan(CLIENT *clnt)
+static struct gsh_reflist *cqos_hosts_get(void)
 {
+	struct gsh_reflist *hosts;
+
+	rcu_read_lock();
+	hosts = rcu_dereference(cqos_hosts);
+	if (hosts != NULL)
+		hosts = gsh_reflist_get(hosts);
+	rcu_read_unlock();
+
+	return hosts;
+}
+
+/**
+ * This function drops the connection to a node, whatever state it is in.
+ *
+ * Once there is an rpc client handle the transport owns the socket and
+ * closes it when the last user is gone. Closing it here would leave the
+ * transport behind, to be found again by the next socket that happens to
+ * get the same descriptor.
+ *
+ * @note node->cqos_lock must be held, or the node be unreachable for others.
+ */
+static void cqos_node_drop(cqos_ceph_nodes_t *node)
+{
+	if (node->cqos_clnt != NULL) {
+		CLNT_DESTROY(node->cqos_clnt);
+		node->cqos_clnt = NULL;
+	}
+
+	if (node->cqos_fd >= 0) {
+		close(node->cqos_fd);
+		node->cqos_fd = -1;
+	}
+
+	node->cqos_timeouts = 0;
+}
+
+/**
+ * This function records that a node can not be reached. Only the first failure
+ * in a row is logged as a warning.
+ *
+ * The next attempt is due a fixed time after the last one was started. So a
+ * connection that was up for a while is replaced without delay, usage is not
+ * exchanged in the meantime.
+ */
+static void cqos_node_failed(cqos_ceph_nodes_t *node, const char *what, int err)
+{
+	char ip[SOCK_NAME_MAX];
+	struct display_buffer dspbuf = { sizeof(ip), ip, ip };
+
+	cqos_node_drop(node);
+
+	display_sockip(&dspbuf, &node->cqos_node_addr);
+
+	if (!node->cqos_unreachable)
+		LogWarn(COMPONENT_QOS, "CQOS: node %s: %s: %s", ip, what,
+			strerror(err));
+	else
+		LogDebug(COMPONENT_QOS, "CQOS: node %s: %s: %s", ip, what,
+			 strerror(err));
+
+	node->cqos_unreachable = true;
+}
+
+/**
+ * This function releases a node of the list, called with the last reference.
+ */
+void cqos_hosts_release(struct glist_head *list, mem_components_t comp)
+{
+	cqos_ceph_nodes_t *node =
+		container_of(list, cqos_ceph_nodes_t, cqos_node_list);
+
+	cqos_node_drop(node);
+	PTHREAD_MUTEX_destroy(&node->cqos_lock);
+	gsh_free(node, comp);
+}
+
+/**
+ * This function creates the rpc client handle for a connected socket.
+ *
+ * @return true if messages can be sent to the node.
+ */
+static bool cqos_create_rpc_client(cqos_ceph_nodes_t *node)
+{
+	struct timeval tv = { .tv_sec = CQOS_SEND_TIMEOUT_SEC };
+	int flags = fcntl(node->cqos_fd, F_GETFL);
 	SVCXPRT *xprt;
-	int code;
+	CLIENT *clnt;
 
-	if (clnt == NULL)
+	/* The transport does its own polling and expects a blocking socket */
+	if (flags < 0 ||
+	    fcntl(node->cqos_fd, F_SETFL, flags & ~O_NONBLOCK) < 0 ||
+	    setsockopt(node->cqos_fd, SOL_SOCKET, SO_SNDTIMEO, &tv,
+		       sizeof(tv)) < 0)
 		return false;
 
+	clnt = clnt_vc_ncreatef(node->cqos_fd, &node->cqos_node_addr, CQOSPROG,
+				CQOS_VERS, 0, 0, CLNT_CREATE_FLAG_CLOSE);
+	if (CLNT_FAILURE(clnt)) {
+		char *err = rpc_sperror(&clnt->cl_error, "failed");
+
+		LogCrit(COMPONENT_QOS, "CQOS: creating rpc client %s", err);
+		free_sperror(err);
+		CLNT_DESTROY(clnt);
+		errno = EIO;
+		return false;
+	}
+
+	/* Nobody shares this transport: destroy it, and with it the socket,
+	 * together with the client handle.
+	 */
+	clnt->cl_flags |= CLNT_FLAG_LOCAL;
+	node->cqos_fd = -1;
+	node->cqos_clnt = clnt;
+
+	/* Replies and timeouts are delivered by the event channel */
 	xprt = clnt_vc_get_client_xprt(clnt);
-	if (xprt == NULL)
-		return false;
-
-	code = svc_rqst_evchan_reg(0, xprt, SVC_RQST_FLAG_NONE);
-	if (code != 0) {
-		LogCrit(COMPONENT_QOS, "CQOS: evchan registration failed (%d)",
-			code);
+	if (xprt == NULL ||
+	    svc_rqst_evchan_reg(0, xprt, SVC_RQST_FLAG_NONE) != 0) {
+		errno = EIO;
 		return false;
 	}
 
@@ -572,258 +712,252 @@ static bool cqos_ensure_evchan(CLIENT *clnt)
 }
 
 /**
- * This function creates TCP socket and connects to other node whose address
- * is given.
- *
- * @param [in] address of the node to be connected.
- * @return file descripor connected to client.
- *         -1 if socket creation fails or connect fails.
+ * This function starts connecting to a node, without waiting for the result.
  */
-static int cqos_create_socket(sockaddr_t *sockaddr)
+static void cqos_start_connect(cqos_ceph_nodes_t *node)
 {
-	int r = -1;
-	int fd = -1;
-	struct sockaddr_in *in1 = (struct sockaddr_in *)sockaddr;
-	struct sockaddr_in6 *in2 = (struct sockaddr_in6 *)sockaddr;
+	sockaddr_t *addr = &node->cqos_node_addr;
+	unsigned int user_timeout = CQOS_SEND_TIMEOUT_SEC * 1000;
+	in_port_t port = htons(nfs_param.core_param.port[P_CQOS]);
+	uint64_t ctime = get_time_in_usec();
+	socklen_t len;
+	int one = 1;
 
-	switch (sockaddr->ss_family) {
-	case AF_INET: {
-		fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-		in1->sin_port = htons(nfs_param.core_param.port[P_CQOS]);
-		r = connect(fd, (struct sockaddr *)in1,
-			    sizeof(struct sockaddr));
-		if (!r)
-			goto done;
-		close(fd);
-		break;
-	}
-	case AF_INET6: {
-		fd = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
-		in2->sin6_port = htons(nfs_param.core_param.port[P_CQOS]);
-		r = connect(fd, (struct sockaddr *)in2,
-			    sizeof(struct sockaddr));
-		if (!r)
-			goto done;
-		close(fd);
-		break;
-	}
-	default:
-		break;
-	}
-	return -1;
-done:
-	return fd;
-}
+	node->cqos_next_connect = ctime + CQOS_CONNECT_RETRY;
+	node->cqos_connect_deadline = ctime + CQOS_CONNECT_TIMEOUT;
 
-/**
- * This function creates rpc client handle for given node.
- *
- * @param [in]  cqos_ceph_nodes_t to create client for
- * @return      rpc client handle.
- *              NULL if rpc client handle can't be created.
- */
-static CLIENT *cqos_create_rpc_client(cqos_ceph_nodes_t *node)
-{
-	char *err;
-	CLIENT *clnt = NULL;
+	if (addr->ss_family == AF_INET6) {
+		((struct sockaddr_in6 *)addr)->sin6_port = port;
+		len = sizeof(struct sockaddr_in6);
+	} else {
+		((struct sockaddr_in *)addr)->sin_port = port;
+		len = sizeof(struct sockaddr_in);
+	}
 
+	node->cqos_fd = socket(addr->ss_family,
+			       SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC,
+			       IPPROTO_TCP);
 	if (node->cqos_fd < 0) {
-		LogCrit(COMPONENT_QOS, "CQOS: Invalid Fd to create client");
-		return NULL;
+		cqos_node_failed(node, "socket", errno);
+		return;
 	}
 
-	clnt = clnt_vc_ncreatef(node->cqos_fd, &node->cqos_node_addr, CQOSPROG,
-				CQOS_VERS, 0, 0, CLNT_CREATE_FLAG_CLOSE);
-	if (CLNT_FAILURE(clnt)) {
-		err = rpc_sperror(&clnt->cl_error, "failed");
-		LogCrit(COMPONENT_QOS, "%s", err);
-		free_sperror(err);
-		return NULL;
-	}
+	/* Best effort, the message timeout catches a dead node as well */
+	(void)setsockopt(node->cqos_fd, IPPROTO_TCP, TCP_NODELAY, &one,
+			 sizeof(one));
+	(void)setsockopt(node->cqos_fd, IPPROTO_TCP, TCP_USER_TIMEOUT,
+			 &user_timeout, sizeof(user_timeout));
 
-	if (clnt_control(clnt, CLSET_FD_NCLOSE, NULL)) {
-		LogCrit(COMPONENT_QOS,
-			"CQOS: Unable to set fd don't close option");
-	}
-
-	return clnt;
+	if (connect(node->cqos_fd, (struct sockaddr *)addr, len) < 0 &&
+	    errno != EINPROGRESS)
+		cqos_node_failed(node, "connect", errno);
 }
 
 /**
- * This function is a callback function, will be called once
- * the RPC message has been sent. It will clear the message
- * request created.
+ * This function checks on a connection attempt, without waiting.
+ *
+ * @return true if the node has just become connected.
  */
-static void cqos_rpc_call_process(struct clnt_req *cc)
+static bool cqos_check_connect(cqos_ceph_nodes_t *node)
 {
-	char *err;
-	cqos_ceph_nodes_t *node;
-	struct glist_head *glist;
-	struct gsh_reflist *local_cqos_hosts;
+	struct pollfd pfd = { .fd = node->cqos_fd, .events = POLLOUT };
+	socklen_t len = sizeof(int);
+	int err = 0;
 
-	if (cc->cc_error.re_status == RPC_SUCCESS)
-		return;
-
-	local_cqos_hosts = gsh_reflist_get(cqos_hosts);
-
-	assert(local_cqos_hosts != NULL);
-
-	err = rpc_sperror(&cc->cc_error, "failed");
-	LogCrit(COMPONENT_QOS, "CQOS: Sending RPCmsg failed %s", err);
-	free_sperror(err);
-
-	/*
-	 * We try to resend bandwidth usage in case of failure.
-	 * If underlying TCP connection is gone, we need to
-	 * connect again to remote node and try to send message.
-	 */
-	glist_for_each(glist, &local_cqos_hosts->grl_list) {
-		node = glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
-		if (node->cqos_clnt == cc->cc_clnt) {
-			LogCrit(COMPONENT_QOS,
-				"CQOS: Found a node with client handle");
-			CLNT_DESTROY(node->cqos_clnt);
-			close(node->cqos_fd);
-			node->cqos_clnt = NULL;
-			node->cqos_fd =
-				cqos_create_socket(&node->cqos_node_addr);
-			if (node->cqos_fd >= 0)
-				node->cqos_clnt = cqos_create_rpc_client(node);
-			if (node->cqos_clnt != NULL)
-				cc->cc_clnt = node->cqos_clnt;
-		}
+	if (poll(&pfd, 1, 0) <= 0) {
+		if (get_time_in_usec() >= node->cqos_connect_deadline)
+			cqos_node_failed(node, "connect", ETIMEDOUT);
+		return false;
 	}
 
-	gsh_reflist_put(local_cqos_hosts);
+	if (getsockopt(node->cqos_fd, SOL_SOCKET, SO_ERROR, &err, &len) < 0)
+		err = errno;
 
-	if (cc->cc_refreshes-- > 0 && clnt_req_refresh(cc) == RPC_SUCCESS) {
-		LogCrit(COMPONENT_QOS, "CQOS: retry Sending RPC msg");
-		/*
-		 * These cluster qos messages are for sending bandwidth usage
-		 * in a given time interval. We retry only once sending the
-		 * message. After timeout these values becomes irrelavant.
-		 */
-		cc->cc_error.re_status = CLNT_CALL_ONCE(cc);
-		return;
+	if (err != 0) {
+		cqos_node_failed(node, "connect", err);
+		return false;
 	}
+
+	if (!cqos_create_rpc_client(node)) {
+		cqos_node_failed(node, "rpc client", errno);
+		return false;
+	}
+
+	if (node->cqos_unreachable) {
+		char ip[SOCK_NAME_MAX];
+		struct display_buffer dspbuf = { sizeof(ip), ip, ip };
+
+		display_sockip(&dspbuf, &node->cqos_node_addr);
+		LogEvent(COMPONENT_QOS, "CQOS: node %s is connected again", ip);
+	}
+
+	node->cqos_unreachable = false;
+	return true;
 }
+
+/**
+ * This function brings the connections to all nodes forward. It runs only in
+ * the pubsub thread and holds no lock that I/O depends on. It never waits: a
+ * node that does not answer must not delay anything for the other ones.
+ *
+ * @return true if a node has just become connected. It may have missed our
+ *         subscriptions, so they have to be sent again.
+ */
+static bool cqos_maintain_connections(void)
+{
+	struct gsh_reflist *hosts = cqos_hosts_get();
+	struct glist_head *glist;
+	bool connected = false;
+
+	if (hosts == NULL)
+		return false;
+
+	glist_for_each(glist, &hosts->grl_list) {
+		cqos_ceph_nodes_t *node =
+			glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
+
+		PTHREAD_MUTEX_lock(&node->cqos_lock);
+
+		if (node->cqos_clnt != NULL) {
+			SVCXPRT *xprt =
+				clnt_vc_get_client_xprt(node->cqos_clnt);
+
+			/* Closed by the other end */
+			if (xprt->xp_flags & SVC_XPRT_FLAG_DESTROYED)
+				cqos_node_failed(node, "connection",
+						 ECONNRESET);
+		} else {
+			if (node->cqos_fd < 0 &&
+			    get_time_in_usec() >= node->cqos_next_connect)
+				cqos_start_connect(node);
+
+			if (node->cqos_fd >= 0)
+				connected |= cqos_check_connect(node);
+		}
+
+		PTHREAD_MUTEX_unlock(&node->cqos_lock);
+	}
+
+	gsh_reflist_put(hosts);
+
+	return connected;
+}
+
+/* A message on its way, which has to live as long as the request */
+struct cqos_request {
+	struct clnt_req cc;
+	cluster_qos_msg msg;
+};
 
 /* Free RPC callback request context */
 static void cqos_rpc_call_free(struct clnt_req *cc, size_t unused,
 			       const char *file, int line, const char *function)
 {
-	gsh_free(cc, MEM_COMP_QOS);
+	gsh_free(container_of(cc, struct cqos_request, cc), MEM_COMP_QOS);
 }
 
 /**
- * This function fills the request to be sent using input message
- * structure, and then calls request setup to send message.
- * It doesn't wait for reply from other node as cluster qos doesn't
- * reply to message. It is one way message.
+ * This function is a callback function, called once when the message has been
+ * answered, or when there was no answer in time.
  *
- * @param [in] clnt pointer generated by rpc, for given fd.
- * @param [in] cluster qos message to be sent to other nodes.
- * @return true if message sent, false if msg can't be sent.
+ * A lost message is not sent again: it has the usage of one short interval,
+ * which is out of date by now.
  */
-
-static bool cqos_send_rpc_msg(CLIENT *clnt, cluster_qos_msg msg)
+static void cqos_rpc_call_process(struct clnt_req *cc)
 {
-	struct clnt_req *cc;
-	char *err;
+	enum clnt_stat stat = cc->cc_error.re_status;
+	struct gsh_reflist *hosts = cqos_hosts_get();
+	struct glist_head *glist;
 
-	if (clnt == NULL)
-		return false;
+	if (hosts == NULL)
+		goto out;
 
-	cc = gsh_malloc(sizeof(*cc), MEM_COMP_QOS);
+	glist_for_each(glist, &hosts->grl_list) {
+		cqos_ceph_nodes_t *node =
+			glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
+		bool found;
 
-	clnt_req_fill(cc, clnt, authnone_ncreate(), 1,
-		      (xdrproc_t)xdr_cluster_qos_msg, &msg, (xdrproc_t)xdr_void,
-		      NULL);
-	cc->cc_free_cb = cqos_rpc_call_free;
+		PTHREAD_MUTEX_lock(&node->cqos_lock);
 
-	cc->cc_error.re_status = clnt_req_setup(cc, msg_tout);
-	if (cc->cc_error.re_status != RPC_SUCCESS) {
-		err = rpc_sperror(&cc->cc_error, "failed");
-		LogCrit(COMPONENT_QOS, "clnt req setup failed %s", err);
-		free_sperror(err);
-		clnt_req_release(cc);
-		return false;
+		found = node->cqos_clnt == cc->cc_clnt;
+		if (found) {
+			if (stat == RPC_SUCCESS)
+				node->cqos_timeouts = 0;
+			else if (stat != RPC_TIMEDOUT)
+				cqos_node_failed(node, clnt_sperrno(stat), EIO);
+			else if (++node->cqos_timeouts >= CQOS_MAX_TIMEOUTS)
+				cqos_node_failed(node, "no answer", ETIMEDOUT);
+		}
+
+		PTHREAD_MUTEX_unlock(&node->cqos_lock);
+
+		if (found)
+			break;
 	}
 
-	if (!cqos_ensure_evchan(clnt)) {
-		LogCrit(COMPONENT_QOS,
-			"CQOS: evchan missing for CLNT_CALL_BACK");
-		clnt_req_release(cc);
-		return false;
-	}
-
-	cc->cc_process_cb = cqos_rpc_call_process;
-
-	cc->cc_error.re_status = CLNT_CALL_BACK(cc);
-	if (cc->cc_error.re_status != RPC_SUCCESS) {
-		err = rpc_sperror(&cc->cc_error, "failed");
-		LogCrit(COMPONENT_QOS, "Sending RPC msg failed %s", err);
-		free_sperror(err);
-		clnt_req_release(cc);
-		return false;
-	}
-
-	return true;
+	gsh_reflist_put(hosts);
+out:
+	clnt_req_release(cc);
 }
 
 /**
- * This function tries to send message to other nodes if valid fd and rpc
- * client handle exists. If fd and rpc client handle doesn't exist, it
- * creates them and sends message.
+ * This function queues a message for a node. It neither waits for the message
+ * to be sent nor for the answer, so it can be called from the I/O path.
  *
- * If message sending fails, it has a retry mechanism.
- *
- * The fd and rpc client handle are stored globally in glist for
- * each node, and will be used whenever msg needs to be sent to that node.
- *
- * It is a persistent TCP connection, so we need not create fd, handle
- * everytime.
+ * If the node is not connected the message is dropped. The pubsub thread
+ * takes care of the connection, see cqos_maintain_connections().
  *
  * @param [in] cqos_ceph_nodes_t to which msg needs to be sent
  * @param [in] cqos message that needs to be sent
  */
 static void cqos_process_send_msg(cqos_ceph_nodes_t *node,
-				  cluster_qos_msg pubsub_msg)
+				  const cluster_qos_msg *msg)
 {
-	int retries = 0;
+	struct cqos_request *req;
+	enum clnt_stat stat;
+	CLIENT *clnt;
 
-retry:
+	PTHREAD_MUTEX_lock(&node->cqos_lock);
+	clnt = node->cqos_clnt;
+	if (clnt != NULL)
+		CLNT_REF(clnt, CLNT_REF_FLAG_NONE);
+	PTHREAD_MUTEX_unlock(&node->cqos_lock);
 
-	if (node->cqos_fd < 0) {
-		node->cqos_fd = cqos_create_socket(&node->cqos_node_addr);
-		if (node->cqos_fd < 0) {
-			/* Handle error? */
-			return;
-		}
+	if (clnt == NULL)
+		return;
+
+	req = gsh_calloc(1, sizeof(*req), MEM_COMP_QOS);
+	req->msg = *msg;
+
+	clnt_req_fill(&req->cc, clnt, authnone_ncreate(), CQOSPROC_PUBSUB_MSG,
+		      (xdrproc_t)xdr_cluster_qos_msg, &req->msg,
+		      (xdrproc_t)xdr_void, NULL);
+	req->cc.cc_free_cb = cqos_rpc_call_free;
+
+	stat = clnt_req_setup(&req->cc, msg_tout);
+	if (stat != RPC_SUCCESS) {
+		/* Nothing was set up, so there is nothing to release */
+		clnt_req_fini(&req->cc);
+		gsh_free(req, MEM_COMP_QOS);
+	} else {
+		req->cc.cc_process_cb = cqos_rpc_call_process;
+
+		/* From here on the callback owns the request, unless the call
+		 * could not be made.
+		 */
+		stat = CLNT_CALL_BACK(&req->cc);
+		if (stat != RPC_SUCCESS)
+			clnt_req_release(&req->cc);
 	}
 
-	if (node->cqos_clnt == NULL) {
-		node->cqos_clnt = cqos_create_rpc_client(node);
-		if (node->cqos_clnt == NULL) {
-			/* Handle error? */
-			close(node->cqos_fd);
-			node->cqos_fd = -1;
-			return;
-		}
+	if (stat != RPC_SUCCESS) {
+		PTHREAD_MUTEX_lock(&node->cqos_lock);
+		if (node->cqos_clnt == clnt)
+			cqos_node_failed(node, clnt_sperrno(stat), EIO);
+		PTHREAD_MUTEX_unlock(&node->cqos_lock);
 	}
 
-	if (!cqos_send_rpc_msg(node->cqos_clnt, pubsub_msg)) {
-		CLNT_DESTROY(node->cqos_clnt);
-		close(node->cqos_fd);
-		node->cqos_fd = -1;
-		node->cqos_clnt = NULL;
-		retries++;
-		if (retries > CQOS_MAX_RETRIES) {
-			/* Handle error? */
-			return;
-		}
-		goto retry;
-	}
+	CLNT_RELEASE(clnt, CLNT_RELEASE_FLAG_NONE);
 }
 
 /**
@@ -839,26 +973,22 @@ retry:
  *
  * we need not send any message to local system.
  *
- * @param [in] qos class Pointer of the export/client.
  * @param [in] cluster qos message that needs to be sent.
  */
-static void send_sub_unsub_msg_to_nodes(qos_class_t *class_ptr,
-					cluster_qos_msg sub_unsub_qos_msg)
+static void send_sub_unsub_msg_to_nodes(const cluster_qos_msg *msg)
 {
-	cqos_ceph_nodes_t *node;
+	struct gsh_reflist *hosts = cqos_hosts_get();
 	struct glist_head *glist;
-	struct gsh_reflist *local_cqos_hosts;
 
-	local_cqos_hosts = gsh_reflist_get(cqos_hosts);
+	if (hosts == NULL)
+		return;
 
-	assert(local_cqos_hosts != NULL);
+	glist_for_each(glist, &hosts->grl_list)
+		cqos_process_send_msg(glist_entry(glist, cqos_ceph_nodes_t,
+						  cqos_node_list),
+				      msg);
 
-	glist_for_each(glist, &local_cqos_hosts->grl_list) {
-		node = glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
-		cqos_process_send_msg(node, sub_unsub_qos_msg);
-	}
-
-	gsh_reflist_put(local_cqos_hosts);
+	gsh_reflist_put(hosts);
 }
 
 /**
@@ -913,7 +1043,7 @@ void check_cqos_bw_subscription(qos_class_t *qos_class, qos_op_type_t op_type,
 	}
 
 	subscribe_qos_msg.cqos_cmd = CQOS_SUBSCRIBE;
-	send_sub_unsub_msg_to_nodes(qos_class, subscribe_qos_msg);
+	send_sub_unsub_msg_to_nodes(&subscribe_qos_msg);
 }
 
 /**
@@ -968,41 +1098,7 @@ void check_cqos_iops_subscription(qos_class_t *qos_class, qos_op_type_t op_type,
 		subscribe_qos_msg.cqos_ops |= 1 << (subscribe_op - 1);
 	}
 	subscribe_qos_msg.cqos_cmd = CQOS_SUBSCRIBE;
-	send_sub_unsub_msg_to_nodes(qos_class, subscribe_qos_msg);
-}
-
-/**
- * This function finds glist entry of the given node address
- * for taking fd, rpc client handle to send publish message.
- *
- * Global glist contains all ceph node entries.
- *
- * Avl tree in each qos_class of export/client contains nodes info of
- * all subscribed nodes to that export/client I/Os.
- *
- * @param [in] Address of node to which publish message needs to be sent
- * @param [in] publish message that needs to be sentc
- */
-static void send_publish_message(sockaddr_t sockaddr, cluster_qos_msg cqos_msg)
-{
-	cqos_ceph_nodes_t *node;
-	struct glist_head *glist;
-	struct gsh_reflist *local_cqos_hosts;
-
-	local_cqos_hosts = gsh_reflist_get(cqos_hosts);
-
-	assert(local_cqos_hosts != NULL);
-
-	glist_for_each(glist, &local_cqos_hosts->grl_list) {
-		node = glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
-		if (!sockaddr_cmp(COMPONENT_QOS, &node->cqos_node_addr,
-				  &sockaddr, true)) {
-			cqos_process_send_msg(node, cqos_msg);
-			break;
-		}
-	}
-
-	gsh_reflist_put(local_cqos_hosts);
+	send_sub_unsub_msg_to_nodes(&subscribe_qos_msg);
 }
 
 /**
@@ -1198,27 +1294,88 @@ static void populate_pubsub_read_info(qos_bucket_t *bucket,
  * This function sends publish message to all subscribed nodes
  * of this export/client.
  *
- * Avl tree in each qos class contains all subscribed nodes.
+ * Avl tree in each qos class contains all subscribed nodes. It is changed by
+ * received messages, so it is only looked at with the class lock held.
  *
  * @param [in] qos class Pointer of the export/client.
  * @param [in] publish message that needs to be sent
  */
 static void publish_bw_iops_values(qos_class_t *class_ptr,
-				   cluster_qos_msg publish_qos_msg)
+				   const cluster_qos_msg *msg)
 {
-	struct cqos_nodes_info *lk;
-	struct avltree_node *node;
+	struct gsh_reflist *hosts = cqos_hosts_get();
+	struct glist_head *glist;
 
-	for (node = avltree_first(&class_ptr->cqos_subnodes); node != NULL;
-	     node = avltree_next(node)) {
-		lk = avltree_container_of(node, cqos_nodes_info_t,
-					  cqos_avl_node);
-		if (lk == NULL)
-			return;
-		if ((lk->subscribed_ops & publish_qos_msg.cqos_ops) != 0) {
-			send_publish_message(lk->node_addr, publish_qos_msg);
-		}
+	if (hosts == NULL)
+		return;
+
+	glist_for_each(glist, &hosts->grl_list) {
+		cqos_ceph_nodes_t *node =
+			glist_entry(glist, cqos_ceph_nodes_t, cqos_node_list);
+		cqos_nodes_info_t *info;
+		cqos_nodes_info_t key;
+		bool subscribed;
+
+		memset(&key, 0, sizeof(key));
+		key.node_addr = node->cqos_node_addr;
+
+		PTHREAD_MUTEX_lock(&class_ptr->lock);
+		info = cqos_avl_node_lookup(&class_ptr->cqos_subnodes,
+					    &key.cqos_avl_node);
+		subscribed = info != NULL &&
+			     (info->subscribed_ops & msg->cqos_ops) != 0;
+		PTHREAD_MUTEX_unlock(&class_ptr->lock);
+
+		if (subscribed)
+			cqos_process_send_msg(node, msg);
 	}
+
+	gsh_reflist_put(hosts);
+}
+
+/**
+ * This function tells all nodes again what this export/client is subscribed
+ * to, for the sake of a node that has just become connected.
+ *
+ * @param [in] qos class Pointer of the export/client.
+ * @param [in] class_type is EXPORT/CLIENT
+ */
+static void cqos_resubscribe(qos_class_t *class_ptr,
+			     qos_class_type_t class_type)
+{
+	int shift = class_type == QOS_EXPORT ? 0 : CQOS_CLIENT_RBW - 1;
+	cluster_qos_msg msg;
+	int i;
+
+	memset(&msg, 0, sizeof(msg));
+	msg.cqos_cmd = CQOS_SUBSCRIBE;
+
+	if (class_type == QOS_EXPORT)
+		msg.export_id = class_ptr->gsh_export->export_id;
+	else
+		msg.client_addr = class_ptr->gsh_client->cl_addrbuf;
+
+	for (i = 0; i < QOS_OP_TYPES; i++) {
+		qos_bucket_t *bucket;
+
+		bucket = qos_get_bw_bucket(class_ptr, i);
+		if (bucket != NULL && bucket->bw_subscribed)
+			msg.cqos_ops |=
+				1 << (shift + CQOS_EXPORT_RBW - 1 +
+				      (class_ptr->combined_rw_bw_control ? 2
+									 : i));
+
+		bucket = qos_get_iops_bucket(class_ptr, i);
+		if (bucket != NULL && bucket->iops_subscribed)
+			msg.cqos_ops |=
+				1
+				<< (shift + CQOS_EXPORT_RIOPS - 1 +
+				    (class_ptr->combined_rw_iops_control ? 2
+									 : i));
+	}
+
+	if (msg.cqos_ops != 0)
+		send_sub_unsub_msg_to_nodes(&msg);
 }
 
 /**
@@ -1351,7 +1508,7 @@ static void cqos_send_publish_unsub_ps_pc(qos_class_t *class_ptr,
 
 	/* If there is no bw/iops count filled, no need to send publish msg */
 	if (publish_qos_msg.cqos_ops != 0) {
-		publish_bw_iops_values(class_ptr, publish_qos_msg);
+		publish_bw_iops_values(class_ptr, &publish_qos_msg);
 	}
 
 	/*
@@ -1359,7 +1516,7 @@ static void cqos_send_publish_unsub_ps_pc(qos_class_t *class_ptr,
 	 *  It means there is no I/O happening for sometime for that op....
 	 */
 	if (unsubscribe_qos_msg.cqos_ops != 0) {
-		send_sub_unsub_msg_to_nodes(class_ptr, unsubscribe_qos_msg);
+		send_sub_unsub_msg_to_nodes(&unsubscribe_qos_msg);
 	}
 }
 
@@ -1368,7 +1525,7 @@ static void cqos_send_publish_unsub_ps_pc(qos_class_t *class_ptr,
  * this function will handle all export level cqos messages
  *
  * @param [in] gsh_export pointer
- * @param [in] argument to be passed to callback, we are not using this param.
+ * @param [in] state bool, true if subscriptions have to be sent again
  * @return true, there is no failure case for this function.
  */
 static bool ps_cqos_pubsub_cb(struct gsh_export *gsh_export, void *state)
@@ -1376,6 +1533,8 @@ static bool ps_cqos_pubsub_cb(struct gsh_export *gsh_export, void *state)
 	if (gsh_export) {
 		if (!gsh_export->qos_class)
 			return true;
+		if (*(bool *)state)
+			cqos_resubscribe(gsh_export->qos_class, QOS_EXPORT);
 		cqos_send_publish_unsub_ps_pc(gsh_export->qos_class,
 					      QOS_EXPORT);
 	}
@@ -1387,7 +1546,7 @@ static bool ps_cqos_pubsub_cb(struct gsh_export *gsh_export, void *state)
  * this function will handle all client level cqos messages
  *
  * @param [in] gsh_client pointer
- * @param [in] argument to be passed to callback, we are not using this param.
+ * @param [in] state bool, true if subscriptions have to be sent again
  * @return true, there is no failure case for this function.
  */
 static bool pc_cqos_pubsub_cb(struct gsh_client *gsh_client, void *state)
@@ -1395,6 +1554,8 @@ static bool pc_cqos_pubsub_cb(struct gsh_client *gsh_client, void *state)
 	if (gsh_client) {
 		if (!gsh_client->qos_class)
 			return true;
+		if (*(bool *)state)
+			cqos_resubscribe(gsh_client->qos_class, QOS_CLIENT);
 		cqos_send_publish_unsub_ps_pc(gsh_client->qos_class,
 					      QOS_CLIENT);
 	}
@@ -1413,24 +1574,33 @@ static bool pc_cqos_pubsub_cb(struct gsh_client *gsh_client, void *state)
  */
 static void *cqos_pubsub_thread_func(void *arg)
 {
+	bool resubscribe;
+
 	rcu_register_thread();
 
-	while (true) {
+	/* The RPC layer has to be there before anything can be connected */
+	nfs_init_wait();
+
+	while (!admin_shutdown) {
+		resubscribe = cqos_maintain_connections();
+
 		switch (g_qos_config->qos_type) {
 		case QOS_NOT_ENABLED:
 			LogDebug(COMPONENT_QOS, "QOS not enabled :%d",
 				 g_qos_config->qos_type);
 			break;
 		case QOS_PER_EXPORT_ENABLED:
-			foreach_gsh_export(ps_cqos_pubsub_cb, false, NULL)
+			foreach_gsh_export(ps_cqos_pubsub_cb, false,
+					   &resubscribe)
 				;
 			break;
 		case QOS_PER_CLIENT_ENABLED:
-			foreach_gsh_client(pc_cqos_pubsub_cb, NULL)
+			foreach_gsh_client(pc_cqos_pubsub_cb, &resubscribe)
 				;
 			break;
 		case QOS_PEREXPORT_PERCLIENT_ENABLED:
-			foreach_gsh_export(ps_cqos_pubsub_cb, false, NULL)
+			foreach_gsh_export(ps_cqos_pubsub_cb, false,
+					   &resubscribe)
 				;
 			break;
 		default:

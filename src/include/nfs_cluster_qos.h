@@ -38,6 +38,7 @@
 #include <linux/if_link.h>
 #include <time.h>
 #include "nfs_core.h"
+#include "nfs_qos.h"
 
 #define CQOS_MIN_MSGTIME 50 /* In milli seconds */
 #define CQOS_MAX_MSGTIME 500
@@ -53,12 +54,20 @@ extern unsigned int cqos_initialized;
 typedef struct cqos_ceph_nodes {
 	struct glist_head cqos_node_list;
 	sockaddr_t cqos_node_addr;
+	/* Protects everything below. Never held while waiting. */
+	pthread_mutex_t cqos_lock;
+	/* Socket while the connection is being made, -1 otherwise */
 	int32_t cqos_fd;
-	/* Note that clnt is refcounted, so the lifetime of the actual
-	 * CLIENT structure is preserved. This pointer is protected by the
-	 * lifetime of this node.
+	/* Set when connected. It is refcounted, users take a reference with
+	 * the lock held. It owns the socket.
 	 */
 	CLIENT *cqos_clnt;
+	uint64_t cqos_connect_deadline;
+	uint64_t cqos_next_connect;
+	/* Messages in a row without an answer */
+	uint32_t cqos_timeouts;
+	/* The last attempt failed and that has been logged */
+	bool cqos_unreachable;
 } cqos_ceph_nodes_t;
 
 typedef enum {
@@ -86,6 +95,7 @@ int cqos_addr_cmpf(const struct avltree_node *lhs,
 		   const struct avltree_node *rhs);
 
 void cluster_qos_init(void);
+void cqos_free_subnodes(struct Qos_Class *qos_class);
 void cluster_qos_process(cluster_qos_msg *cluster_qos_msg);
 #endif
 #endif

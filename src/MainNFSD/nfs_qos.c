@@ -261,6 +261,19 @@ qos_class_t *allocate_qos_class(qos_class_type_t class_type)
 }
 
 /**
+ * Function to free a qos class
+ *
+ * @param [in] qos_class Pointer to the class, which has no waiting I/O left
+ */
+static void qos_free_class(qos_class_t *qos_class)
+{
+#if ENABLE_CLUSTER_QOS
+	cqos_free_subnodes(qos_class);
+#endif
+	gsh_free(qos_class, MEM_COMP_QOS);
+}
+
+/**
  * Function to allocate a client details structure for Token exhaust
  *
  * @param [in] data Compound data associated with the I/O request
@@ -886,7 +899,7 @@ void qos_free_mem(void *gsh_ptr, qos_class_type_t class_type)
 	case QOS_PER_EXPORT_ENABLED:
 		if (class_type == QOS_EXPORT) {
 			qos_drain_ios(export->qos_class);
-			gsh_free(export->qos_class, MEM_COMP_QOS);
+			qos_free_class(export->qos_class);
 			if (export->qos_block)
 				gsh_free(export->qos_block, MEM_COMP_QOS);
 			export->qos_class = NULL;
@@ -896,7 +909,7 @@ void qos_free_mem(void *gsh_ptr, qos_class_type_t class_type)
 	case QOS_PER_CLIENT_ENABLED:
 		if (class_type == QOS_CLIENT && client->qos_class) {
 			qos_drain_ios(client->qos_class);
-			gsh_free(client->qos_class, MEM_COMP_QOS);
+			qos_free_class(client->qos_class);
 			client->qos_class = NULL;
 		}
 		break;
@@ -916,7 +929,7 @@ void qos_free_mem(void *gsh_ptr, qos_class_type_t class_type)
 			pepc_free_client_list(&qos_class->clients);
 			PTHREAD_MUTEX_unlock(&qos_class->lock);
 			qos_drain_ios(qos_class);
-			gsh_free(export->qos_class, MEM_COMP_QOS);
+			qos_free_class(export->qos_class);
 			if (export->qos_block)
 				gsh_free(export->qos_block, MEM_COMP_QOS);
 			export->qos_class = NULL;

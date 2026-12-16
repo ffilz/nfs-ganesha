@@ -105,6 +105,7 @@ typedef enum { QOS_EXPORT, QOS_CLIENT, QOS_PEPC } qos_class_type_t;
 
 /* Currently only NFS4 read IO and write IO are tapped */
 typedef enum { QOS_READ, QOS_WRITE } qos_op_type_t;
+#define QOS_OP_TYPES 2
 
 struct qos_op_cb_arg {
 	/* caller_data is mainly the write_data and read_data ptr*/

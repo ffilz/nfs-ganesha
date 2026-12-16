@@ -373,8 +373,8 @@ void populate_cqos_hosts(void)
 
 		cli = gsh_calloc(1, sizeof(struct cqos_ceph_nodes),
 				 MEM_COMP_QOS);
+		PTHREAD_MUTEX_init(&cli->cqos_lock, NULL);
 		cli->cqos_fd = -1;
-		cli->cqos_clnt = NULL;
 
 		cli->cqos_node_addr = client->cidr->ip_addr;
 
@@ -388,16 +388,5 @@ void populate_cqos_hosts(void)
 
 	if (old_hosts)
 		gsh_reflist_put(old_hosts);
-}
-
-void cqos_hosts_release(struct glist_head *list, mem_components_t comp)
-{
-	struct cqos_ceph_nodes *cli;
-
-	/* Get the cqos_ceph_nodes from the list head */
-	cli = container_of(list, struct cqos_ceph_nodes, cqos_node_list);
-
-	/* And free it */
-	gsh_free(cli, comp);
 }
 #endif
