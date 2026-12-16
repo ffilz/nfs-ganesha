@@ -22,6 +22,9 @@
  *
  * ---------------------------------------
  */
+#ifndef NFS_QOS_H
+#define NFS_QOS_H
+
 #if ENABLE_QOS
 
 #include <time.h>
@@ -308,3 +311,5 @@ void check_cqos_iops_subscription(qos_class_t *qos_class,
 				qos_op_type_t op_type,
 				qos_class_type_t class_type);
 #endif
+
+#endif /* NFS_QOS_H */

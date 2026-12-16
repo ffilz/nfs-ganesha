@@ -684,11 +684,14 @@ static struct config_item_list qos_types_supported[] = {
 static int qos_core_commit(void *node, void *link_mem, void *self_struct,
 			   struct config_error_type *err_type)
 {
+	int rc = 0;
+#ifdef ENABLE_CLUSTER_QOS
 	struct qos_block_config *qos_block_config = self_struct;
-	int rc;
+#endif
 
 	LogDebug(COMPONENT_CONFIG, "QOS_DEFAULT_CONFIG commit");
 
+#ifdef ENABLE_CLUSTER_QOS
 	PTHREAD_RWLOCK_wrlock(&nfs_core_lock);
 
 	/* Test if we have not enabled qos but enabled cluster qos */
@@ -733,20 +736,17 @@ static int qos_core_commit(void *node, void *link_mem, void *self_struct,
 		goto exit;
 	}
 
-#ifdef ENABLE_CLUSTER_QOS
 	/*
 	 * Cluster QoS global structures needs to be initialized
 	 * with cluster_members details
 	 */
 	if (qos_block_config->enable_cluster_qos)
 		populate_cqos_hosts();
-#endif
-
-	rc = 0;
 
 exit:
 
 	PTHREAD_RWLOCK_unlock(&nfs_core_lock);
+#endif
 
 	return rc;
 }
