@@ -40,6 +40,13 @@
 extern "C" {
 #endif
 
+/* Cluster_Members is used by the internal statd and by cluster QoS. With
+ * either of them the list can be shown and replaced at runtime.
+ */
+#if defined(_INTERNAL_STATD) || defined(ENABLE_CLUSTER_QOS)
+#define CLUSTER_MEMBERS_UPDATE 1
+#endif
+
 /**
  * @brief Move local interface addresses from cluster_members to cluster_self.
  *

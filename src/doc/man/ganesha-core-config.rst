@@ -54,6 +54,11 @@ Cluster_Members (address list, empty)
     It may also be updated dynamically via the D-Bus methods SetClusterMembers /
     ShowClusterMembers on org.ganesha.nfsd.admin, or the gRPC ClusterMembers
     service. Runtime D-Bus/gRPC updates do not rewrite the config file.
+    These methods are available if Ganesha was built with INTERNAL_STATD or
+    ENABLE_CLUSTER_QOS. With cluster QoS enabled, the nodes that usage is
+    exchanged with change at once.
+
+    The list can not be changed from empty to non-empty or the reverse.
 
 NFS_Port (uint16, range 0 to UINT16_MAX, default 2049)
     Port number used by NFS Protocol.
