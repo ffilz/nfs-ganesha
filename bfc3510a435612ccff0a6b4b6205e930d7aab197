@@ -34,6 +34,74 @@
       "parentUuid": "8e5f1b8a_616dff6c",
       "revId": "bfc3510a435612ccff0a6b4b6205e930d7aab197",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b033496f_187d08ee",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-16T10:12:09Z",
+      "side": 1,
+      "message": "WARNING: Missing a blank line after declarations\n+\tinodeno_t ino;\n+\tino.val \u003d ds-\u003ewire.hhdl.chk_ino;",
+      "revId": "bfc3510a435612ccff0a6b4b6205e930d7aab197",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c7b2f66_ab525c0f",
+        "filename": "src/FSAL/FSAL_CEPH/ds.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 284,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-16T10:12:09Z",
+      "side": 1,
+      "message": "WARNING: line length of 84 exceeds 80 columns\n+\t   the MDS path so size and mtime are updated( ceph_ll_connectable_m is gone",
+      "revId": "bfc3510a435612ccff0a6b4b6205e930d7aab197",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0aa7ae12_1b4468a4",
+        "filename": "src/FSAL/FSAL_CEPH/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-16T10:12:09Z",
+      "side": 1,
+      "message": "WARNING: line length of 85 exceeds 80 columns\n+\t\t\t\t    /* Experimental; enable explicitly via CEPH {} */",
+      "revId": "bfc3510a435612ccff0a6b4b6205e930d7aab197",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf18f503_c6685e85",
+        "filename": "src/FSAL/FSAL_CEPH/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 1474,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-16T10:12:09Z",
+      "side": 1,
+      "message": "WARNING: Missing a blank line after declarations\n+\t\tstruct fsal_pnfs_ds *pds \u003d NULL;\n+\t\tstatus \u003d module_in-\u003em_ops.create_fsal_pnfs_ds(module_in,",
+      "revId": "bfc3510a435612ccff0a6b4b6205e930d7aab197",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
