@@ -69,9 +69,7 @@
 #include "GrpcServerInit.h"
 #endif
 #ifdef USE_DBUS
-#ifdef _INTERNAL_STATD
 #include "cluster_members.h"
-#endif
 #endif
 
 /**
@@ -809,7 +807,7 @@ static struct gsh_dbus_method method_reread_config = {
 	.args = { STATUS_REPLY, END_ARG_LIST }
 };
 
-#ifdef _INTERNAL_STATD
+#ifdef CLUSTER_MEMBERS_UPDATE
 #define CLUSTER_MEMBERS_ARG \
 	{ .name = "ipaddrs", .type = "as", .direction = "in" }
 
@@ -817,7 +815,7 @@ static struct gsh_dbus_method method_reread_config = {
 	{ .name = "ipaddrs", .type = "as", .direction = "out" }
 
 /**
- * @brief Replace Cluster_Members at runtime (integrated NSM peer list)
+ * @brief Replace Cluster_Members at runtime
  */
 static bool admin_dbus_set_cluster_members(DBusMessageIter *args,
 					   DBusMessage *reply, DBusError *error)
@@ -938,7 +936,7 @@ static struct gsh_dbus_method method_show_cluster_members = {
 	.method = admin_dbus_show_cluster_members,
 	.args = { CLUSTER_MEMBERS_REPLY, STATUS_REPLY, END_ARG_LIST }
 };
-#endif /* _INTERNAL_STATD */
+#endif /* CLUSTER_MEMBERS_UPDATE */
 
 static struct gsh_dbus_method *admin_methods[] = {
 	&method_shutdown,
@@ -956,7 +954,7 @@ static struct gsh_dbus_method *admin_methods[] = {
 	&method_trim_call,
 	&method_trim_status,
 	&method_reread_config,
-#ifdef _INTERNAL_STATD
+#ifdef CLUSTER_MEMBERS_UPDATE
 	&method_set_cluster_members,
 	&method_show_cluster_members,
 #endif

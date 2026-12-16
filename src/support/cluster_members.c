@@ -43,6 +43,8 @@
 #include "gsh_config.h"
 #include "log.h"
 #include "nfs_core.h"
+#include "nfs_proto_functions.h"
+#include "nfs_qos.h"
 #include "gsh_reflist.h"
 
 #ifdef _INTERNAL_STATD
@@ -220,9 +222,8 @@ bool set_cluster_members(char **ips, size_t count, char **errormsg)
 	 * Cluster QoS global structures needs to be updated with
 	 * cluster_members details
 	 */
-	/** @todo FSF:
-	 * populate_cqos_hosts();
-	 */
+	if (qos_block_config.enable_cluster_qos)
+		populate_cqos_hosts();
 #endif
 
 	Log_ClientList_Level(COMPONENT_CONFIG, NIV_INFO, "Cluster_Members",
@@ -308,11 +309,12 @@ bool grpc_set_cluster_members(char **ips, size_t count, bool *success,
 	char *errormsg = NULL;
 	bool ok;
 
-#ifdef _INTERNAL_STATD
+#ifdef CLUSTER_MEMBERS_UPDATE
 	ok = set_cluster_members(ips, count, &errormsg);
 #else
 	ok = false;
-	errormsg = "Cluster_Members runtime update requires INTERNAL_STATD";
+	errormsg =
+		"Cluster_Members runtime update requires INTERNAL_STATD or ENABLE_CLUSTER_QOS";
 #endif
 	if (success)
 		*success = ok;
@@ -331,11 +333,12 @@ bool grpc_show_cluster_members(char ***ips_out, size_t *count_out,
 	char *errormsg = NULL;
 	bool ok;
 
-#ifdef _INTERNAL_STATD
+#ifdef CLUSTER_MEMBERS_UPDATE
 	ok = show_cluster_members(ips_out, count_out, &errormsg);
 #else
 	ok = false;
-	errormsg = "Cluster_Members runtime show requires INTERNAL_STATD";
+	errormsg =
+		"Cluster_Members runtime show requires INTERNAL_STATD or ENABLE_CLUSTER_QOS";
 	if (ips_out)
 		*ips_out = NULL;
 	if (count_out)
@@ -354,15 +357,47 @@ bool grpc_show_cluster_members(char ***ips_out, size_t *count_out,
 #endif /* USE_GRPC */
 
 #ifdef ENABLE_CLUSTER_QOS
+/**
+ * @brief Check whether the list of cluster QoS nodes matches Cluster_Members
+ */
+static bool cqos_hosts_unchanged(struct gsh_reflist *hosts)
+{
+	struct glist_head *glist = hosts->grl_list.next;
+	struct glist_head *member;
+
+	glist_for_each(member, &nfs_param.core_param.cluster_members) {
+		struct base_client_entry *client =
+			glist_entry(member, struct base_client_entry, cle_list);
+		struct cqos_ceph_nodes *node;
+
+		if (glist == &hosts->grl_list)
+			return false;
+
+		node = glist_entry(glist, struct cqos_ceph_nodes,
+				   cqos_node_list);
+		if (sockaddr_cmp(COMPONENT_QOS, &node->cqos_node_addr,
+				 &client->cidr->ip_addr, true) != 0)
+			return false;
+
+		glist = glist->next;
+	}
+
+	return glist == &hosts->grl_list;
+}
+
 void populate_cqos_hosts(void)
 {
 	struct glist_head *glist;
 	struct base_client_entry *client;
 	struct cqos_ceph_nodes *cli;
-	struct gsh_reflist *hosts, *old_hosts = NULL;
+	struct gsh_reflist *hosts, *old_hosts;
 
-	if (cqos_hosts != NULL)
-		old_hosts = rcu_dereference(cqos_hosts);
+	/* Only changed here, with nfs_core_lock held for write */
+	old_hosts = cqos_hosts;
+
+	/* Keep the connections if there is nothing to change */
+	if (old_hosts != NULL && cqos_hosts_unchanged(old_hosts))
+		return;
 
 	/* Allocate a new gsh_reflist */
 	hosts = gsh_reflist_alloc(cqos_hosts_release, MEM_COMP_QOS);
