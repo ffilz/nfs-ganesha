@@ -144,6 +144,14 @@ typedef struct qos_client_entry {
 	bool epoll_disabled;
 } qos_client_entry_t;
 
+#if ENABLE_CLUSTER_QOS
+/* Recent usage, with older usage counting less and less */
+typedef struct cqos_usage {
+	uint64_t amount;
+	uint64_t updated; /* In useconds */
+} cqos_usage_t;
+#endif
+
 /* Actual struture which holds the accounting.
  * In case of combined, only write accounting structure
  * will be used */
@@ -183,6 +191,8 @@ typedef struct qos_bucket {
 	uint64_t iops_consumed_intime;
 	uint64_t bw_last_published_time;
 	uint64_t iops_last_published_time;
+	cqos_usage_t bw_usage;
+	cqos_usage_t iops_usage;
 #endif
 } qos_bucket_t;
 

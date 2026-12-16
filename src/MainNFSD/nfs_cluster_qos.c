@@ -40,6 +40,9 @@
 /* Unanswered messages in a row after which a connection is given up */
 #define CQOS_MAX_TIMEOUTS 5
 
+/* Time over which recent usage is remembered to compare nodes */
+#define CQOS_USAGE_TIME (4 * USEC_IN_SEC)
+
 /* Bound on how long the kernel may hold unacknowledged or unsent data */
 #define CQOS_SEND_TIMEOUT_SEC 1
 
@@ -155,103 +158,93 @@ static void cqos_avl_node_remove(struct avltree *cqos_subnodes,
  *********************************************************************/
 
 /**
- * This function finally updates the iops consumption value received from
- * other nodes of the cluster.
+ * This function ages recent usage and adds to it.
  *
- * @param [in] QoS bucket where value needs to be updated.
- * @param [in] iops value received from other node.
+ * @param [in] usage counter to be updated
+ * @param [in] amount bytes or operations to be added, can be 0
+ * @param [in] ctime current time
+ * @return the resulting recent usage
  */
-static void update_iops_from_remote_node(qos_bucket_t *bucket,
-					 uint64_t iops_val)
+static uint64_t cqos_usage_add(cqos_usage_t *usage, uint64_t amount,
+			       uint64_t ctime)
 {
-	uint64_t last_time = bucket->iops_ldct;
-	uint64_t ctime = get_time_in_usec();
-	uint64_t timeout = 0;
-	uint64_t rtime = (iops_val * (USEC_IN_SEC / bucket->max_iops_allowed));
-	uint64_t cal_time = last_time + IOPS_DELAY_USEC + rtime;
+	uint64_t age = ctime > usage->updated ? ctime - usage->updated : 0;
 
-	if (ctime < cal_time) {
-		bucket->iops_ldct = bucket->iops_ldct + rtime;
-	} else {
-		bucket->iops_ldct = ctime + rtime;
-	}
-	timeout = bucket->iops_ldct;
+	if (age >= CQOS_USAGE_TIME)
+		usage->amount = 0;
+	else
+		usage->amount -=
+			usage->amount / CQOS_USAGE_TIME * age +
+			usage->amount % CQOS_USAGE_TIME * age / CQOS_USAGE_TIME;
 
-	if (timeout <= ctime)
-		bucket->iops_consumed += iops_val;
+	usage->amount += amount;
+	usage->updated = ctime;
+
+	return usage->amount;
 }
 
 /**
- * This function finally updates the bandwidth consumption received from
- * other nodes of the cluster.
+ * This function charges usage of another node to the local bucket.
  *
- * @param [in] QoS bucket where value needs to be updated.
- * @param [in] bandwidth value received from other node.
+ * Every node charges its own usage and that of the others, so the schedules
+ * (ldct) of all nodes advance at the same speed. A node whose schedule got
+ * ahead of the others, for example because it heard from a node that did not
+ * hear from it, would stay behind with its I/O for as long as the limit is
+ * used up: nothing ever makes the schedules meet again.
+ *
+ * So a node with waiting I/O that gets clearly less than the other one does
+ * not charge all of it, until they are about even. The node that gets the
+ * most always charges everything, which is what keeps the total within the
+ * limit.
+ *
+ * @param [in] ldct schedule of the bucket
+ * @param [in] rtime time that the usage takes at the configured limit
+ * @param [in] grace idle time that does not reset the schedule
+ * @param [in] own recent usage of this node
+ * @param [in] peer recent usage of the other node
+ * @param [in] ctime current time
  */
-static void update_bw_from_remote_node(qos_bucket_t *bucket, uint64_t bw_val)
+static void cqos_charge_remote(uint64_t *ldct, uint64_t rtime, uint64_t grace,
+			       uint64_t own, uint64_t peer, uint64_t ctime)
 {
-	uint64_t last_time = bucket->bw_ldct;
-	uint64_t ctime = get_time_in_usec();
-	/* Microseconds required to meet bandwidth */
-	uint64_t rtime = ((bw_val * USEC_IN_SEC) / bucket->max_bw_allowed);
-	uint64_t cal_time = last_time + rtime;
-	uint64_t grace_time = last_time + rtime + BW_EXPORT_FU_IO;
+	if (ctime < *ldct && own < peer - peer / 4)
+		rtime -= rtime / 4;
 
-	if (ctime < (cal_time)) {
-		bucket->bw_ldct = last_time + rtime;
-	} else {
-		if (ctime < grace_time) {
-			bucket->bw_ldct += rtime;
-		} else {
-			bucket->bw_ldct = ctime + rtime;
-		}
-	}
+	if (ctime < *ldct + rtime + grace)
+		*ldct += rtime;
+	else
+		*ldct = ctime + rtime;
 }
 
 /**
- * This function reads bw/iops values from other node message,
- * based on optype, classtype
+ * This function updates a bucket with the usage published by another node.
  *
  * @param [in] bucket Pointer to the qos_bucket_t representing the bucket
- * @param [in] op_type to denote read/write
- * @param [in] class_type to mention type of class, export/client
- * @param [in] cqos_msg message with bw/iops values from other node.
+ * @param [in] bytes bandwidth usage in the message
+ * @param [in] iops operations in the message
+ * @param [in] peer_bytes recent bandwidth usage of the node
+ * @param [in] peer_iops recent iops usage of the node
  */
-static void cqos_update_bw_iops_values(qos_bucket_t *bucket,
-				       qos_op_type_t op_type,
-				       qos_class_type_t class_type,
-				       cluster_qos_msg *cqos_msg)
+static void cqos_update_bw_iops_values(qos_bucket_t *bucket, uint64_t bytes,
+				       uint64_t iops, uint64_t peer_bytes,
+				       uint64_t peer_iops)
 {
-	uint64_t bytes = 0;
-	cluster_qos_msg *msg = cqos_msg;
+	uint64_t ctime = get_time_in_usec();
 
-	if (bucket == NULL)
-		return;
+	if (bytes != 0 && bucket->bw_subscribed)
+		cqos_charge_remote(&bucket->bw_ldct,
+				   bytes * USEC_IN_SEC / bucket->max_bw_allowed,
+				   BW_EXPORT_FU_IO,
+				   cqos_usage_add(&bucket->bw_usage, 0, ctime),
+				   peer_bytes, ctime);
 
-	/* Update bandwidth values if subscribed */
-	if (bucket->bw_subscribed && class_type == QOS_EXPORT) {
-		bytes = ((op_type == QOS_READ) ? msg->export_rbw
-					       : msg->export_wbw);
-	} else if (bucket->bw_subscribed && class_type == QOS_CLIENT) {
-		bytes = ((op_type == QOS_READ) ? msg->client_rbw
-					       : msg->client_wbw);
-	}
-
-	if (bytes != 0)
-		update_bw_from_remote_node(bucket, bytes);
-
-	bytes = 0;
-	/* Update iops values if subscribed */
-	if (bucket->iops_subscribed && class_type == QOS_EXPORT) {
-		bytes = ((op_type == QOS_READ) ? msg->export_riops
-					       : msg->export_wiops);
-	} else if (bucket->iops_subscribed && class_type == QOS_CLIENT) {
-		bytes = ((op_type == QOS_READ) ? msg->client_riops
-					       : msg->client_wiops);
-	}
-
-	if (bytes != 0)
-		update_iops_from_remote_node(bucket, bytes);
+	if (iops != 0 && bucket->iops_subscribed)
+		cqos_charge_remote(
+			&bucket->iops_ldct,
+			iops * (USEC_IN_SEC / bucket->max_iops_allowed),
+			IOPS_DELAY_USEC,
+			cqos_usage_add(&bucket->iops_usage, 0, ctime),
+			peer_iops, ctime);
 }
 
 /**
@@ -299,35 +292,60 @@ static void add_subscribed_optype_to_node(qos_class_t *class_ptr,
  * @param [in] class type export/client.
  */
 static void add_published_bw_iops_values(qos_class_t *class_ptr,
-					 cluster_qos_msg *cluster_qos_msg,
+					 cluster_qos_msg *msg,
 					 qos_class_type_t class_type)
 {
-	qos_bucket_t *bucket;
+	const bool is_export = class_type == QOS_EXPORT;
+	const uint64_t bytes[QOS_OP_TYPES] = {
+		is_export ? msg->export_rbw : msg->client_rbw,
+		is_export ? msg->export_wbw : msg->client_wbw,
+	};
+	const uint64_t iops[QOS_OP_TYPES] = {
+		is_export ? msg->export_riops : msg->client_riops,
+		is_export ? msg->export_wiops : msg->client_wiops,
+	};
+	uint64_t peer_bytes[QOS_OP_TYPES] = { 0 };
+	uint64_t peer_iops[QOS_OP_TYPES] = { 0 };
+	uint64_t ctime = get_time_in_usec();
+	cqos_nodes_info_t *info;
+	cqos_nodes_info_t key;
+	int i;
 
 	if (!class_ptr)
 		return;
 
-	add_subscribed_optype_to_node(class_ptr, cluster_qos_msg);
+	add_subscribed_optype_to_node(class_ptr, msg);
 
-	if (class_ptr->bw_enabled)
-		bucket = qos_get_bw_bucket(class_ptr, QOS_READ);
-	else
-		bucket = qos_get_iops_bucket(class_ptr, QOS_READ);
+	memset(&key, 0, sizeof(key));
+	key.node_addr = msg->node_addr;
 
-	PTHREAD_MUTEX_lock(&bucket->lock);
-	cqos_update_bw_iops_values(bucket, QOS_READ, class_type,
-				   cluster_qos_msg);
-	PTHREAD_MUTEX_unlock(&bucket->lock);
+	PTHREAD_MUTEX_lock(&class_ptr->lock);
+	info = cqos_avl_node_lookup(&class_ptr->cqos_subnodes,
+				    &key.cqos_avl_node);
+	for (i = 0; info != NULL && i < QOS_OP_TYPES; i++) {
+		peer_bytes[i] =
+			cqos_usage_add(&info->bw_usage[i], bytes[i], ctime);
+		peer_iops[i] =
+			cqos_usage_add(&info->iops_usage[i], iops[i], ctime);
+	}
+	PTHREAD_MUTEX_unlock(&class_ptr->lock);
 
-	if (class_ptr->bw_enabled)
-		bucket = qos_get_bw_bucket(class_ptr, QOS_WRITE);
-	else
-		bucket = qos_get_iops_bucket(class_ptr, QOS_WRITE);
+	for (i = 0; i < QOS_OP_TYPES; i++) {
+		qos_bucket_t *bucket;
 
-	PTHREAD_MUTEX_lock(&bucket->lock);
-	cqos_update_bw_iops_values(bucket, QOS_WRITE, class_type,
-				   cluster_qos_msg);
-	PTHREAD_MUTEX_unlock(&bucket->lock);
+		if (class_ptr->bw_enabled)
+			bucket = qos_get_bw_bucket(class_ptr, i);
+		else
+			bucket = qos_get_iops_bucket(class_ptr, i);
+
+		if (bucket == NULL)
+			continue;
+
+		PTHREAD_MUTEX_lock(&bucket->lock);
+		cqos_update_bw_iops_values(bucket, bytes[i], iops[i],
+					   peer_bytes[i], peer_iops[i]);
+		PTHREAD_MUTEX_unlock(&bucket->lock);
+	}
 }
 
 /**
@@ -1160,6 +1178,7 @@ static void populate_pubsub_write_info(qos_bucket_t *bucket,
 		} else if (class_type == QOS_CLIENT) {
 			pMsg->client_wbw = bw_consumed;
 		}
+		cqos_usage_add(&bucket->bw_usage, bw_consumed, ctime);
 		bucket->bw_last_published_time = ctime;
 		bucket->bw_consumed_intime = 0;
 	} else if (bw_subscribed == true && bw_consumed == 0) {
@@ -1181,6 +1200,7 @@ static void populate_pubsub_write_info(qos_bucket_t *bucket,
 		} else if (class_type == QOS_CLIENT) {
 			pMsg->client_wiops = iops_consumed;
 		}
+		cqos_usage_add(&bucket->iops_usage, iops_consumed, ctime);
 		bucket->iops_last_published_time = ctime;
 		bucket->iops_consumed_intime = 0;
 	} else if (iops_subscribed == true && iops_consumed == 0) {
@@ -1255,6 +1275,7 @@ static void populate_pubsub_read_info(qos_bucket_t *bucket,
 		} else if (class_type == QOS_CLIENT) {
 			pMsg->client_rbw = bw_consumed;
 		}
+		cqos_usage_add(&bucket->bw_usage, bw_consumed, ctime);
 		bucket->bw_last_published_time = ctime;
 		bucket->bw_consumed_intime = 0;
 	} else if (bw_subscribed == 1 && bw_consumed == 0) {
@@ -1276,6 +1297,7 @@ static void populate_pubsub_read_info(qos_bucket_t *bucket,
 		} else if (class_type == QOS_CLIENT) {
 			pMsg->client_riops = iops_consumed;
 		}
+		cqos_usage_add(&bucket->iops_usage, iops_consumed, ctime);
 		bucket->iops_last_published_time = ctime;
 		bucket->iops_consumed_intime = 0;
 	} else if (iops_subscribed == true && iops_consumed == 0) {
