@@ -36,6 +36,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "602fe2b0_e2b966cb",
+        "filename": "src/FSAL/FSAL_GPFS/export.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 238,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "ea6fe8f3_4d85b9f8",
+      "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2de5605d_d37da192",
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "There\u0027s nothing necessary for this on shutdown. ganesha_uid_set is just so we only save Ganesha credentials once on first load of FSAL_VFS or FSAL_GPFS. We always return to those credentials, so on shutdown, those should be the credentials in force.",
       "parentUuid": "2de5605d_d37da192",
+      "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6b2f655_39a3a7b7",
+        "filename": "src/FSAL/access_check.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 876,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "2bff4e51_488a3932",
       "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -141,6 +177,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ddfa221_f549a7fc",
+        "filename": "src/os/freebsd/subr.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "a85ec9a2_78e09a18",
+      "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8db52344_aa10b21c",
@@ -172,6 +226,24 @@
       "side": 1,
       "message": "This is specifically bypassing glibc to call the system call directly so it only applies to a single thread. I think that\u0027s worth calling out in the function names.",
       "parentUuid": "8db52344_aa10b21c",
+      "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ebdafe2_5559a685",
+        "filename": "src/os/linux/subr.c",
+        "patchSetId": 2
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "eb5565ce_357cb010",
       "revId": "d227daa70ba1506e3dcca7d06be808777752665a",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }

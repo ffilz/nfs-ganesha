@@ -53,6 +53,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "05bda7b0_20865f9e",
+        "filename": "src/FSAL/FSAL_GPFS/fsal_internal.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 807,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5f12e70e_5b0e3836",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c18eecfe_aeb4d86e",
@@ -84,6 +102,24 @@
       "side": 1,
       "message": "Oh, crud I was worried I messed that up...",
       "parentUuid": "c18eecfe_aeb4d86e",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b336c3f_336b3f5e",
+        "filename": "src/FSAL/FSAL_GPFS/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 210,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "21ffb5be_ca05e24a",
       "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -123,6 +159,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5d35ea2_d155deff",
+        "filename": "src/FSAL/FSAL_GPFS/main.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "79d72ad6_003851c1",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fdd6551a_ef006e97",
@@ -136,6 +190,24 @@
       "writtenOn": "2026-09-11T08:12:08Z",
       "side": 1,
       "message": "removed implementation by intend?",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "19d13979_27b283c3",
+        "filename": "src/FSAL/FSAL_VFS/vfs_methods.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Yes, not inline functions anymore.",
+      "parentUuid": "fdd6551a_ef006e97",
       "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -171,6 +243,24 @@
       "side": 1,
       "message": "OK, clearly this needs another go round...",
       "parentUuid": "1f15af83_391e2af2",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2fa9b56d_39350741",
+        "filename": "src/include/FSAL/access_check.h",
+        "patchSetId": 1
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e1e89bef_8dcd8743",
       "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -246,6 +336,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "41b27d7b_6d46981b",
+        "filename": "src/os/linux/subr.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "814f6ec8_81477e96",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ac196d8e_f84c582d",
@@ -295,6 +403,24 @@
       "side": 1,
       "message": "@skmprabhu2@gmail.com Please clarify here.",
       "parentUuid": "667a101e_69869130",
+      "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9b461e1_a85e3fbc",
+        "filename": "src/os/linux/subr.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:33:53Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "48e4be32_99091282",
       "revId": "b82392cc3c44d50a7682ef16ee1f5fa188fdb147",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
