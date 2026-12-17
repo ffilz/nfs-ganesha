@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8476585f_0ec455b1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038387
+      },
+      "writtenOn": "2026-12-17T17:57:00Z",
+      "side": 1,
+      "message": "Why do we need to change the default value? As I mentioned in our earlier discussion, we only need to add the RPC_Max_RDMA_Connection parameter to the Ganesha configuration template, similar to other parameters, and set its value to 256. This way, 256 will be used instead of the current default of 64, without modifying the default value in the code. This approach should also work for community users who are currently relying on the default value of 64.",
+      "revId": "14a9b6ab996ee8d9b944ccd6ba90ca3be8d27f4d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d1139f5f_a43638ba",
         "filename": "src/support/nfs_read_conf.c",
         "patchSetId": 2
