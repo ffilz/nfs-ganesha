@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66b6718a_dd0e924b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038782
+      },
+      "writtenOn": "2026-12-17T04:32:28Z",
+      "side": 1,
+      "message": "https://review.gerrithub.io/c/ffilz/nfs-ganesha/+/1265414\nhttps://github.com/nfs-ganesha/ntirpc/pull/440\n\n1265414 covers the same dual-count reject (inner \u003c\u003d outer, and outer bounded), always uses xdr_reference for NFSACL (no pointer bool), and also bounds related list decodes. ntirpc #440 is approved.\n\nAbove one is a broader fix, so should we consider this patch to be abandoned.",
+      "revId": "c4a04da2a6cfba567bf9b2d7b5a4762a99fd44ca",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
