@@ -3108,6 +3108,7 @@ static void queue_deleg_transition_handler(struct fridgethr_context *ctx)
 	 * delegation option was disabled in the config
 	 */
 	PTHREAD_RWLOCK_rdlock(&export->exp_lock);
+	PTHREAD_RWLOCK_rdlock(&export->exp_state_lock);
 
 	glist_for_each(glist, &export->exp_state_list) {
 		struct fsal_obj_handle *obj = NULL;
@@ -3180,6 +3181,7 @@ static void queue_deleg_transition_handler(struct fridgethr_context *ctx)
 		dec_state_owner_ref(owner);
 	}
 
+	PTHREAD_RWLOCK_unlock(&export->exp_state_lock);
 	PTHREAD_RWLOCK_unlock(&export->exp_lock);
 
 	release_op_context();
