@@ -988,6 +988,8 @@ int expired_client_item_compare(struct glist_head *a, struct glist_head *b)
 /*
  * @brief API to print the expired client items
  *
+ * NOTE: Caller must hold expired_client_ids_list_lock.
+ *
  * @param[in] NA
  *
  * @retval NA
@@ -1139,9 +1141,9 @@ bool nfs_client_id_expire(nfs_client_id_t *clientid, bool make_stale,
 			glist_insert_sorted(&expired_client_ids_list,
 					    &clientid->expired_client,
 					    &expired_client_item_compare);
-			PTHREAD_MUTEX_unlock(&expired_client_ids_list_lock);
 			if (isDebug(COMPONENT_CLIENTID))
 				print_expired_client_list();
+			PTHREAD_MUTEX_unlock(&expired_client_ids_list_lock);
 
 			release_op_context();
 			return false;
