@@ -18,6 +18,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3c58e59_7f88002e",
+        "filename": "src/gtest/fsal_api/test_odirect.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:07:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8b09afbc_5ada4607",
+      "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d71e0fdc_909b38a0",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-17T13:20:06Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\tauto status \u003d fsal_create(test_root, test_filename, REGULAR_FILE,\n    - \t\t\t\t\t  \u0026attrs, nullptr, \u0026file, \u0026attrs_out,\n    - \t\t\t\t\t  nullptr, nullptr);\n    - \t\t\t\"/\" + test_dir + \"/\" + test_filename;\n    - \t\t\t\t\u0026alignment), 0)\n    - \t\t\tGTEST_SKIP() \u003c\u003c \"The export must report direct I/O alignment\";\n    - \t\tlength \u003d size_t{8} * alignment.stx_dio_offset_align;\n    - \t\tconst size_t alignment_bytes \u003d std::max\u003csize_t\u003e(\n    - \t\t\talignment.stx_dio_mem_align, sizeof(void *));\n    - \t\t\t\t\t length + 2), 0);\n    - \t\t\t\t\t length + 2), 0);\n→ to be replaced with:\n    + \t\tauto status \u003d fsal_create(test_root, test_filename,\n    + \t\t\t\t\t  REGULAR_FILE, \u0026attrs, nullptr, \u0026file,\n    + \t\t\t\t\t  \u0026attrs_out, nullptr, nullptr);\n    + \t\t\t\t\t \"/\" + test_dir + \"/\" + test_filename;\n    + \t\t\t\t\u0026alignment),\n    + \t\t\t  0)\n    + \t\t\tGTEST_SKIP()\n    + \t\t\t\t\u003c\u003c \"The export must report direct I/O alignment\";\n    + \t\tlength \u003d size_t{ 8 } * alignment.stx_dio_offset_align;\n    + \t\tconst size_t alignment_bytes \u003d\n    + \t\t\tstd::max\u003csize_t\u003e(alignment.stx_dio_mem_align,\n    + \t\t\t\t\t sizeof(void *));\n    + \t\t\t\t\t length + 2),\n    + \t\t\t  0);\n    + \t\t\t\t\t length + 2),\n    + \t\t\t  0);",
+      "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5bc03cc9_0563abf3",
+        "filename": "src/gtest/fsal_api/test_odirect.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:07:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d71e0fdc_909b38a0",
       "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
@@ -52,6 +88,24 @@
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "03b76566_3f9c2304",
+        "filename": "src/gtest/fsal_api/test_odirect.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:07:10Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "dbc61625_57086094",
+      "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bea3cdb6_57a53194",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-12-17T13:20:06Z",
       "side": 1,
       "message": "clang-format expects formatting for these lines:\n    - \t\t\twrite_shift;\n    - \t\tauto *destination \u003d static_cast\u003cunsigned char *\u003e(read_buffer) +\n    - \t\t\tread_shift;\n→ to be replaced with:\n    + \t\t\t       write_shift;\n    + \t\tauto *destination \u003d\n    + \t\t\tstatic_cast\u003cunsigned char *\u003e(read_buffer) + read_shift;",
+      "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "51e97c1f_46442b3c",
+        "filename": "src/gtest/fsal_api/test_odirect.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-17T16:07:10Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "bea3cdb6_57a53194",
       "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     },
