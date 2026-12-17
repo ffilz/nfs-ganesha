@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bbb6674a_ac896c7f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-17T17:35:17Z",
+      "side": 1,
+      "message": "Hi @prabhu.murugesan1@ibm.com,\n\nI would prefer to retain the Default RPC_Max_RDMA_Connections Limit at 64\n\nIncreasing the default limit from 64 to 256 may help, but need to consider below as well.\n\nEach RDMA connection consumes approximately 64 MiB. On an 8 GiB node (e.g: a VM), 256 connections will make the system hang/unresponsive.\n\nAdditionally, Ganesha does not currently validate available system memory before allowing RDMA connections. \nConsidering these factors, 64 remains a reasonable default, balancing connection scalability, memory consumption, and system stability.\n\nDeployments requiring more connections can explicitly increase RPC_Max_RDMA_Connections (up to the supported maximum of 4096) via ganesha.conf, based on their available resources and workload requirements.",
+      "revId": "14a9b6ab996ee8d9b944ccd6ba90ca3be8d27f4d",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d1139f5f_a43638ba",
         "filename": "src/support/nfs_read_conf.c",
         "patchSetId": 2
