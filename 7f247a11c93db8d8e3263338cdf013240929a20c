@@ -105,6 +105,42 @@
       "parentUuid": "15272dcc_de612603",
       "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12263da7_4da241ae",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-18T16:28:11Z",
+      "side": 1,
+      "message": "Just a note here - unfortunately I think both Peter and Martin are away until the new year.",
+      "parentUuid": "7528ce37_6afd9ddf",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a96566cc_681f9805",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-18T16:28:11Z",
+      "side": 1,
+      "message": "I sort of wonder if the recovery records should be changed to include the server IP address too. Not sure if RecoveryBackendIPBased  actually does much more than that.\n\nSo if you use TAKE_NODE, do you ever re-balance virtual IPs? Or do you just move them in \"node\" chunks?\n\nAll of that said, I\u0027m not sure I see any downside of this patch to any of the methods of managing recovery.",
+      "parentUuid": "b686fa41_3c0c39e1",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
