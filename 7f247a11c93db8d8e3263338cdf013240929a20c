@@ -51,6 +51,24 @@
       "parentUuid": "a8dc6d2f_f74b2b41",
       "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "755baeea_62071b32",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040180
+      },
+      "writtenOn": "2026-12-18T10:27:57Z",
+      "side": 1,
+      "message": "Hi Sachin,\n\nYou are right about the layout. We run with recovery_backend_ipbased \u003d false and Clustered \u003d true, and each ganesha is started with -I \u003cctdb pnn\u003e, so every node writes its records to its own \u003cRecoveryRoot\u003e/v4recov/node\u003cpnn\u003e directory. The RecoveryRoot is on a filesystem shared by all three nodes.\n\nThe floating addresses are moved by ctdb. Our ctdb event script handles \"takeip\" before the address is brought up: for each node that recently owned that address it sends the D-Bus grace event \"4:\u003cpnn\u003e\" (EVENT_TAKE_NODEID) to the local ganesha, which then loads the clients from that node\u0027s node\u003cpnn\u003e directory. This is done for every address move, a failure or a rebalance.\n\nThe problem is inside one node\u0027s directory, not across nodes. A record is named \u003cclient addr\u003e-(\u003clen\u003e:\u003cowner\u003e), without the server address. After a takeover and the following rebalance one node can serve two floating addresses. A client that mounted both has two confirmed clientids on that node, and both map to the same record in node\u003cpnn\u003e. When one of the addresses moves away, its clientid stops renewing and expires, and nfs4_rm_clid() removes that record although the other clientid on this node is still confirmed and holds state. If this node fails next, the node taking over finds no record in node\u003cpnn\u003e, grace is lifted early, and the client\u0027s reclaim gets NFS4ERR_NO_GRACE.\n\nThe step by step sequence and the logs are in https://github.com/nfs-ganesha/nfs-ganesha/issues/1443.\n",
+      "parentUuid": "59bf4dd9_d2a7ce7b",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
