@@ -156,6 +156,24 @@
       "message": "clang-format expects formatting for these lines:\n    - \tgtest::env \u003d new gtest::Environment(argv[1], nullptr, -1, nullptr,\n    - \t\t\t\t\t   test_dir);\n→ to be replaced with:\n    + \tgtest::env \u003d\n    + \t\tnew gtest::Environment(argv[1], nullptr, -1, nullptr, test_dir);",
       "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9439716_4d9c9385",
+        "filename": "src/gtest/fsal_api/test_odirect.cc",
+        "patchSetId": 1
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1003571
+      },
+      "writtenOn": "2026-12-18T19:20:10Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "b0a0e09c_2b7f6c69",
+      "revId": "1c926466e2fa02255babc5f19af72faa2e7d34d6",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
