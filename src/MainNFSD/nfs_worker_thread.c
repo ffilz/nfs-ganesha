@@ -963,8 +963,13 @@ static enum xprt_stat nfs_rpc_process_request_at(nfs_request_t *reqdata,
 	auth_rc = svc_auth_authenticate(&reqdata->svc, &no_dispatch);
 
 #ifdef USE_TLS
-	/* Handle AUTH_TLS probe specifically */
-	if (xprt->xp_tls.tls_pending) {
+	/* Handle AUTH_TLS probe specifically. The probe is the request whose
+	 * credential flavor is AUTH_TLS. tls_pending belongs to the connection:
+	 * while the worker of the probe is still on its way back from the TLS
+	 * handshake, another worker can have the first call of the client, take
+	 * it for the probe and drop it without a reply.
+	 */
+	if (reqdata->svc.rq_msg.cb_cred.oa_flavor == AUTH_TLS) {
 		xprt->xp_tls.tls_pending = false;
 		if (auth_rc == AUTH_OK) {
 			/* This is a valid AUTH_TLS probe */
