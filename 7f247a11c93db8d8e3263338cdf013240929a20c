@@ -16,6 +16,23 @@
       "message": "Solid idea.\n\nI\u0027d like @pschwenke@ddn.com and/or @martin@meltin.net to review also.\n\nAlso, too bad we don\u0027t keep a recovery record database that could be refcounted, then we wouldn\u0027t have to do a table scan on each remove.",
       "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a8dc6d2f_f74b2b41",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1008938
+      },
+      "writtenOn": "2026-12-18T10:04:29Z",
+      "side": 1,
+      "message": "I failed to understand your recovery database (fs based) structure. APMLK, the recovery database is per node/hostname (when it is not IP based) in its own directory. I would like to understand how the IP is being failed over ?",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
