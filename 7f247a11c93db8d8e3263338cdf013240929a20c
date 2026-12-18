@@ -87,6 +87,24 @@
       "parentUuid": "755baeea_62071b32",
       "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b686fa41_3c0c39e1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040180
+      },
+      "writtenOn": "2026-12-18T10:40:29Z",
+      "side": 1,
+      "message": "A correction to my last note. I wrote that we cannot switch to the IP based mode easily because the lock state our FSAL keeps is keyed by node id. That was not accurate: the node id given with -I is still available with RecoveryBackendIPBased \u003d true, so the recovery database layout and our FSAL\u0027s lock keys are independent.\n\nThe real reason is simpler. Our failover handling was built and tested around EVENT_TAKE_NODEID, and we have not tried the IP based mode yet. We would have to change our ctdb event script (send EVENT_TAKE_IP on takeip, and probably EVENT_RELEASE_IP on releaseip) and rerun our failover tests before we could move to it.\n\nThe rest of the note stands: the patch is for the default node id based layout, and it should not change the IP based behaviour.\n",
+      "parentUuid": "15272dcc_de612603",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
