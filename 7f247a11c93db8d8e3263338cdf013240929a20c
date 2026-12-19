@@ -141,6 +141,24 @@
       "parentUuid": "b686fa41_3c0c39e1",
       "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
       "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "19681349_6eaf3ec1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040180
+      },
+      "writtenOn": "2026-12-19T05:33:35Z",
+      "side": 1,
+      "message": "Hi Frank,\n\nWe move them one address at a time. ctdb fails over and rebalances each\npublic address on its own, and our product also lets an admin move a\nsingle address (ctdb moveip). To cope with that, our takeip hook keeps a\nsmall per-address owner history, and before the address is brought up it\nsends a \"4:\u003cpnn\u003e\" grace for each node that held that address recently.\n\nThe cost is the one you are pointing at: taking over one address makes\nthe new node read all of the old node\u0027s client records, not only the\nclients of that address. The old node\u0027s other clients never come to\nreclaim there, so grace runs to its full length. We have seen exactly\nthat in our failover tests. So yes, keeping the server address in the\nrecord (or something like it) would help us. We have not tried\nRecoveryBackendIPBased yet, so I can\u0027t say how much more it does than\nthat.\n\nThanks for confirming you see no downside for the other methods.",
+      "parentUuid": "a96566cc_681f9805",
+      "revId": "7f247a11c93db8d8e3263338cdf013240929a20c",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
     }
   ]
 }
