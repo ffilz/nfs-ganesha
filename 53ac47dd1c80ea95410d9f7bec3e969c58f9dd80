@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52d14acb_86937a22",
+        "filename": "src/support/cluster_members.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 317,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-21T12:59:32Z",
+      "side": 1,
+      "message": "WARNING: line length of 95 exceeds 80 columns\n+\t\t\"Cluster_Members runtime update requires INTERNAL_STATD or ENABLE_CLUSTER_QOS\";",
+      "revId": "53ac47dd1c80ea95410d9f7bec3e969c58f9dd80",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3b91be2d_700bccfd",
+        "filename": "src/support/cluster_members.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-21T12:59:32Z",
+      "side": 1,
+      "message": "WARNING: line length of 93 exceeds 80 columns\n+\t\t\"Cluster_Members runtime show requires INTERNAL_STATD or ENABLE_CLUSTER_QOS\";",
+      "revId": "53ac47dd1c80ea95410d9f7bec3e969c58f9dd80",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
