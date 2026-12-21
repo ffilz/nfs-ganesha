@@ -172,6 +172,7 @@
   is_filesystem_exported;
   is_inaddrany;
   is_op_context_conditional_flag_set;
+  is_rdma_io_buffer;
   load_config_from_node;
   load_config_from_parse;
   local_nlm_info_free;

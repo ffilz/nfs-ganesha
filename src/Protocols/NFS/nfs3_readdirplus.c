@@ -422,7 +422,7 @@ out:
 		dir_obj->obj_ops->put_ref(dir_obj);
 
 	/* If we allocated but didn't consume entries, free it now. */
-	if (!op_ctx->is_rdma_buff_used)
+	if (!is_rdma_io_buffer(tracker.entries))
 		gsh_free(tracker.entries, MEM_COMP_IO_BUFFER);
 
 	return rc;

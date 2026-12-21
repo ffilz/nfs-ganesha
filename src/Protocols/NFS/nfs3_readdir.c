@@ -393,7 +393,7 @@ out:
 		parent_dir_obj->obj_ops->put_ref(parent_dir_obj);
 
 	if (tracker.entries) {
-		if (!op_ctx->is_rdma_buff_used)
+		if (!is_rdma_io_buffer(tracker.entries))
 			gsh_free(tracker.entries, MEM_COMP_IO_BUFFER);
 		tracker.entries = NULL;
 	}

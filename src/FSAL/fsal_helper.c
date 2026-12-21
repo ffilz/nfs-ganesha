@@ -2186,6 +2186,32 @@ static void fsal_iov_release(void *release_data)
 }
 
 /**
+ * @brief Whether a buffer is the RDMA buffer of the request
+ *
+ * The RDMA buffer of a request belongs to the transport and must not be
+ * freed; any other buffer from get_buffer_for_io_response() must be.
+ *
+ * @param[in] buffer  A buffer from get_buffer_for_io_response(), or NULL
+ *
+ * @returns true if it is the request's RDMA buffer
+ */
+bool is_rdma_io_buffer(const void *buffer)
+{
+#ifdef _USE_NFS_RDMA
+	struct nfs_request *nfs_req;
+
+	if (buffer == NULL || op_ctx == NULL || !op_ctx->is_rdma_buff_used ||
+	    op_ctx->req_type != NFS_REQUEST)
+		return false;
+
+	nfs_req = container_of(op_ctx, struct nfs_request, op_context);
+	return buffer == nfs_req->svc.data_chunk;
+#else
+	return false;
+#endif /* _USE_NFS_RDMA */
+}
+
+/**
  *
  * @brief  API to get the buffer to fill the IO Payloads
  *
@@ -2195,8 +2221,10 @@ static void fsal_iov_release(void *release_data)
  * override that).
  *
  * NOTE: In the case of RDMA forcing use of an RDMA mapped buffer,
- *       op_ctx->is_rdma_buff_used will be set true. This allows the caller to
- *       distinguish what kind of buffer was allocated if any.
+ *       op_ctx->is_rdma_buff_used will be set true. A request has only one
+ *       RDMA buffer: it goes to the first caller (the first READ or READDIR
+ *       of a COMPOUND), the others get a buffer of their own. Use
+ *       is_rdma_io_buffer() to tell which kind a buffer is.
  *
  * @param[in]  size               Requested size of buffer to be allocated.
  * @param[out] buffer_size        Actual size of buffer allocated
@@ -2218,13 +2246,15 @@ void *get_buffer_for_io_response(uint64_t size, size_t *buffer_size,
 	nfs_req = container_of(op_ctx, struct nfs_request, op_context);
 	req = &nfs_req->svc;
 
-	/* Whether it's RDMA enabled xprt and having data chunk */
-	if (req->rq_xprt->xp_rdma && req->data_chunk) {
+	/* Whether it's RDMA enabled xprt and having data chunk, not yet
+	 * given to another operation of the request, and big enough
+	 */
+	if (req->rq_xprt->xp_rdma && req->data_chunk &&
+	    !op_ctx->is_rdma_buff_used && size <= req->data_chunk_length) {
 		LogDebug(COMPONENT_TIRPC,
 			 "Using data_chunk %p length %d from req %p xprt %p",
 			 req->data_chunk, req->data_chunk_length, req,
 			 req->rq_xprt);
-		assert(size <= req->data_chunk_length);
 		if (buffer_size)
 			*buffer_size = req->data_chunk_length;
 		op_ctx->is_rdma_buff_used = true;
@@ -2421,7 +2451,7 @@ void fsal_read2(struct fsal_obj_handle *obj_hdl, bool bypass,
 					   read_arg->last_iov_buf_size,
 					   zero_copy);
 
-	if (!zero_copy && !op_ctx->is_rdma_buff_used) {
+	if (!zero_copy && !is_rdma_io_buffer(read_arg->iov[0].iov_base)) {
 		/* This is not a case of RDMA buffer allocated or no buffer
 		 * allocated because of zero copy so a buffer has been
 		 * allocated. Set up release function

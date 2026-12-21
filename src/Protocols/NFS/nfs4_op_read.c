@@ -582,7 +582,7 @@ static enum nfs_req_result op_dsread(struct nfs_argop4 *op,
 
 	if (nfs_status != NFS4_OK) {
 		server_stats_io_done(arg_READ4->count, 0, false, false);
-		if (!op_ctx->is_rdma_buff_used) {
+		if (!is_rdma_io_buffer(buffer)) {
 			gsh_free(buffer, MEM_COMP_IO_BUFFER);
 		}
 		resok->data.data_len = 0;
@@ -1149,8 +1149,8 @@ void xdr_READ4res_uio_release(struct xdr_uio *uio, u_int flags)
 		     uio->uio_references, (int)uio->uio_count);
 
 	if (!(--uio->uio_references)) {
-		if (!(op_ctx && op_ctx->is_rdma_buff_used)) {
-			for (ix = 0; ix < uio->uio_count; ix++)
+		for (ix = 0; ix < uio->uio_count; ix++) {
+			if (!is_rdma_io_buffer(uio->uio_vio[ix].vio_base))
 				gsh_free(uio->uio_vio[ix].vio_base,
 					 MEM_COMP_IO_BUFFER);
 		}

@@ -668,6 +668,11 @@ struct async_process_data {
 void *get_buffer_for_io_response(uint64_t size, size_t *buffer_size,
 				 bool prefer_no_allocate);
 
+/**
+ * Whether a buffer is the RDMA buffer of the request, which is not freed
+ */
+bool is_rdma_io_buffer(const void *buffer);
+
 extern void fsal_read2(struct fsal_obj_handle *obj_hdl, bool bypass,
 		       fsal_async_cb done_cb, struct fsal_io_arg *read_arg,
 		       void *caller_arg);

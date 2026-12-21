@@ -578,8 +578,8 @@ void xdr_dirlist4_uio_release(struct xdr_uio *uio, u_int flags)
 		     uio->uio_references, (int)uio->uio_count);
 
 	if (!(--uio->uio_references)) {
-		if (!(op_ctx && op_ctx->is_rdma_buff_used)) {
-			for (ix = 0; ix < uio->uio_count; ix++)
+		for (ix = 0; ix < uio->uio_count; ix++) {
+			if (!is_rdma_io_buffer(uio->uio_vio[ix].vio_base))
 				gsh_free(uio->uio_vio[ix].vio_base,
 					 MEM_COMP_IO_BUFFER);
 		}
@@ -899,7 +899,7 @@ out_destroy:
 out:
 
 	/* If we allocated but didn't consume entries, free it now. */
-	if (!op_ctx->is_rdma_buff_used)
+	if (!is_rdma_io_buffer(tracker.entries))
 		gsh_free(tracker.entries, MEM_COMP_IO_BUFFER);
 	tracker.entries = NULL;
 
