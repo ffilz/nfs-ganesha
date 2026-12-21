@@ -137,6 +137,8 @@ static inline void add_detached_dirent(mdcache_entry_t *parent,
 
 		/* Remove from active names tree */
 		mdcache_avl_remove(parent, removed);
+		atomic_clear_uint32_t_bits(&parent->mde_flags,
+					   MDCACHE_DIR_POPULATED);
 	}
 
 	/* Add new entry to MRU (head) of list */
@@ -2146,13 +2148,11 @@ out:
 
 	if (invalidate_chunks) {
 		/* Indicate we not longer trust the chunk cache. */
-		LogFullDebugAlt(
-			COMPONENT_NFS_READDIR, COMPONENT_MDCACHE,
-			"Entry %p clearing MDCACHE_DIR_POPULATED, MDCACHE_TRUST_DIR_CHUNKS",
-			parent_dir);
+		LogFullDebugAlt(COMPONENT_NFS_READDIR, COMPONENT_MDCACHE,
+				"Entry %p clearing MDCACHE_TRUST_DIR_CHUNKS",
+				parent_dir);
 		atomic_clear_uint32_t_bits(&parent_dir->mde_flags,
-					   MDCACHE_DIR_POPULATED |
-						   MDCACHE_TRUST_DIR_CHUNKS);
+					   MDCACHE_TRUST_DIR_CHUNKS);
 	}
 
 	if (new_dir_entry->chunk == NULL) {
