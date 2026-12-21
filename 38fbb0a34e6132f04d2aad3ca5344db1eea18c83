@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "962d32e6_af2a3f0c",
+        "filename": "src/SAL/recovery/recovery_rados_ng.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 392,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-21T10:35:03Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tLogEvent(COMPONENT_RECOVERY,\n    - \t\t\t\t \"Failed to commit grace period transactions: %s\",\n    - \t\t\t\t strerror(-ret));\n→ to be replaced with:\n    + \t\t\tLogEvent(\n    + \t\t\t\tCOMPONENT_RECOVERY,\n    + \t\t\t\t\"Failed to commit grace period transactions: %s\",\n    + \t\t\t\tstrerror(-ret));",
+      "revId": "38fbb0a34e6132f04d2aad3ca5344db1eea18c83",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e244244_3f259f70",
+        "filename": "src/SAL/recovery/recovery_rados_ng.c",
+        "patchSetId": 1
+      },
+      "lineNbr": 414,
+      "author": {
+        "id": 1005370
+      },
+      "writtenOn": "2026-12-21T10:35:03Z",
+      "side": 1,
+      "message": "clang-format expects formatting for these lines:\n    - \t\t\tLogEvent(COMPONENT_RECOVERY,\n    - \t\t\t\t \"Failed to clean %s: %s\", object_takeover,\n    - \t\t\t\t strerror(-ret));\n→ to be replaced with:\n    + \t\t\tLogEvent(COMPONENT_RECOVERY, \"Failed to clean %s: %s\",\n    + \t\t\t\t object_takeover, strerror(-ret));",
+      "revId": "38fbb0a34e6132f04d2aad3ca5344db1eea18c83",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
