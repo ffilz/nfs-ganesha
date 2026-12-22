@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72148e35_ed9be607",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1040080
+      },
+      "writtenOn": "2026-12-22T06:22:34Z",
+      "side": 1,
+      "message": "Hi Frank,\n\nThis is my last set of patches, resulting from:\n\n- pynfs remediations\n- pNFS operations can crash the server even with pNFS disabled, and code review shows they can also loop forever\n- delegation support for VFS (needs Linux 6.19+)\n- more macOS quirks; with these, macOS has been reliable, including with read delegations\n- Tailscale identity tweak\n\nIf you know anyone in the filesystem team at Apple, it would be great to get them across the quirks. I have approaching 20 Apple Feedback reports open for NFS defects alone, and my impression is that they would not be hard to fix.\n\nI also have a small number of Gluster fixes/improvements remaining, but as Gluster will be removed I will not submit them.\n\nBest wishes,\n\nEvan",
+      "revId": "cd7226d52088758d3f348203ef698ae31fc7f760",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    }
+  ]
+}
