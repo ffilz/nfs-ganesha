@@ -825,6 +825,8 @@ Preserve_Unlinked(bool, default false)
 pnfs_mds(bool, default false)
     Whether this a pNFS MDS server.
     For FSAL Gluster, if this is true, set pnfs_mds in gluster block as well.
+    When false, pNFS operations such as LAYOUTGET and LAYOUTRETURN return
+    NFS4ERR_NOTSUPP.
 
 pnfs_ds(bool, default false)
     Whether this a pNFS DS server.

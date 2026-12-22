@@ -110,6 +110,8 @@ struct nfs4_op_desc {
 	uint32_t resp_size;
 	/** Export permissions required flags */
 	int exp_perm_flags;
+	/** pNFS operation, refused unless NFSV4 { PNFS_MDS = true; } */
+	bool pnfs_op;
 };
 
 /**
@@ -450,6 +452,7 @@ static const struct nfs4_op_desc optabv4[] = {
 		.exp_perm_flags = 0	/* tbd */},
 	[NFS4_OP_GETDEVICEINFO] = {
 		.name = "OP_GETDEVICEINFO",
+		.pnfs_op = true,
 		.funct = nfs4_op_getdeviceinfo,
 		.resume = nfs4_default_resume,
 		.free_res = nfs4_op_getdeviceinfo_Free,
@@ -457,6 +460,7 @@ static const struct nfs4_op_desc optabv4[] = {
 		.exp_perm_flags = 0},
 	[NFS4_OP_GETDEVICELIST] = {
 		.name = "OP_GETDEVICELIST",
+		.pnfs_op = true,
 		.funct = nfs4_op_getdevicelist,
 		.resume = nfs4_default_resume,
 		.free_res = nfs4_op_getdevicelist_Free,
@@ -464,6 +468,7 @@ static const struct nfs4_op_desc optabv4[] = {
 		.exp_perm_flags = EXPORT_OPTION_MD_READ_ACCESS},
 	[NFS4_OP_LAYOUTCOMMIT] = {
 		.name = "OP_LAYOUTCOMMIT",
+		.pnfs_op = true,
 		.funct = nfs4_op_layoutcommit,
 		.resume = nfs4_default_resume,
 		.free_res = nfs4_op_reclaim_complete_Free,
@@ -478,6 +483,7 @@ static const struct nfs4_op_desc optabv4[] = {
 		.exp_perm_flags = EXPORT_OPTION_MD_READ_ACCESS},
 	[NFS4_OP_LAYOUTGET] = {
 		.name = "OP_LAYOUTGET",
+		.pnfs_op = true,
 		.funct = nfs4_op_layoutget,
 		.resume = nfs4_default_resume,
 		.free_res = nfs4_op_layoutget_Free,
@@ -485,6 +491,7 @@ static const struct nfs4_op_desc optabv4[] = {
 		.exp_perm_flags = EXPORT_OPTION_MD_READ_ACCESS},
 	[NFS4_OP_LAYOUTRETURN] = {
 		.name = "OP_LAYOUTRETURN",
+		.pnfs_op = true,
 		.funct = nfs4_op_layoutreturn,
 		.resume = nfs4_default_resume,
 		.free_res = nfs4_op_reclaim_complete_Free,
@@ -935,6 +942,15 @@ enum nfs_req_result process_one_op(compound_data_t *data, nfsstat4 *status)
 	    data->session->fore_channel_attrs.ca_maxoperations == data->oppos) {
 		*status = NFS4ERR_TOO_MANY_OPS;
 		bad_op_state_reason = "Too many operations";
+		goto bad_op_state;
+	}
+
+	/* RFC 8881 section 12.6: a server that does not advertise the pNFS
+	 * metadata server role MUST return NFS4ERR_NOTSUPP to pNFS operations.
+	 */
+	if (optabv4[data->opcode].pnfs_op && !nfs_param.nfsv4_param.pnfs_mds) {
+		*status = NFS4ERR_NOTSUPP;
+		bad_op_state_reason = "pNFS is not enabled";
 		goto bad_op_state;
 	}
 
