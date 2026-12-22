@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "99e53a52_8c5f9e4e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1038286
+      },
+      "writtenOn": "2026-12-22T08:52:14Z",
+      "side": 1,
+      "message": "@td@fivetime.ltd : also need to update the commit msg to : use cred AUTH_TLS in place of tls_pending bit. and remove the race details, because this commit changes doesn\u0027t fixes the race and its the libntirpc commit which fixes the race.",
+      "revId": "4d994eb8b5a16f652ec70e2c48d2a0ddf6346451",
+      "serverId": "d5d70762-12d0-45a1-890d-524b12d3f735"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5788125d_be28075f",
         "filename": "src/MainNFSD/nfs_worker_thread.c",
         "patchSetId": 1
