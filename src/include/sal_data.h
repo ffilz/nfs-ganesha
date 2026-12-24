@@ -777,6 +777,8 @@ struct nfs_client_id_t {
 	} cid_cb; /*< Version specific callback information */
 	time_t first_path_down_resp_time; /* Time when the server first sent
 					       NFS4ERR_CB_PATH_DOWN */
+	int64_t cid_cb_probe_last; /*< Last async CB_NULL probe (v4.1, epoch
+					seconds, atomic access) */
 	/* Since Ganesha only supports SP4_NONE, we do not store state
 	 * protection data required for other state protection mechanisms
 	 */
