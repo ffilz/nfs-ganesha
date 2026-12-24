@@ -1035,7 +1035,8 @@ again:
 		init_op_context_simple(&op_context, export,
 				       export->fsal_export);
 
-		state_deleg_revoke(obj, state);
+		/* Expired-client sweep: force-converge orphaned recalls */
+		state_deleg_revoke(obj, state, true);
 
 		STATELOCK_unlock(obj);
 
