@@ -919,18 +919,47 @@ nfsstat4 deleg_revoke(struct fsal_obj_handle *obj, struct state_t *deleg_state)
  *
  * @param[in] obj   File
  * @param[in] state Delegation state
+ * @param[in] force True when called from the expired-client sweep:
+ *                  force-reclaim delegations stuck in RECALL_WIP whose
+ *                  recall responder (the client) is already dead.
  */
-void state_deleg_revoke(struct fsal_obj_handle *obj, state_t *state)
+void state_deleg_revoke(struct fsal_obj_handle *obj, state_t *state, bool force)
 {
+	uint32_t sd_state = state->state_data.deleg.sd_state;
+	nfsstat4 rc;
+
 	/* If we are already in the process of recalling or revoking
 	 * this delegation from elsewhere, skip it here.
+	 *
+	 * Exception: force=true means the caller is the expired-client
+	 * sweep, which gets exactly one chance per client. The recall
+	 * responder (the client) of a DELEG_RECALL_WIP state is already
+	 * dead in that case, so the recall can never converge: force a
+	 * local reclaim instead, otherwise this state would permanently
+	 * block all conflicting operations on the file with an endless
+	 * NFS4ERR_DELAY loop.
 	 */
-	if (state->state_data.deleg.sd_state != DELEG_GRANTED)
-		return;
+	if (sd_state != DELEG_GRANTED) {
+		if (!force || sd_state != DELEG_RECALL_WIP)
+			return;
+		LogCrit(COMPONENT_STATE,
+			"Force-reclaiming delegation stuck in RECALL_WIP "
+			"(orphaned recall, expired client)");
+	}
 
-	state->state_data.deleg.sd_state = DELEG_RECALL_WIP;
+	state->state_data.deleg.sd_state = DELEG_RECALL_WIP; /* idempotent */
 
-	(void)deleg_revoke(obj, state);
+	rc = deleg_revoke(obj, state);
+	if (rc != NFS4_OK) {
+		/* deleg_revoke only returns NFS4ERR_STALE when
+		 * get_state_obj_export_owner_refs() fails; the caller
+		 * already holds the references, so this should not happen.
+		 * Keep the warning for field observability (a guaranteed
+		 * teardown primitive is planned as follow-up work). */
+		LogCrit(COMPONENT_STATE,
+			"Delegation revoke failed rc=%d, state may persist",
+			rc);
+	}
 }
 
 /**

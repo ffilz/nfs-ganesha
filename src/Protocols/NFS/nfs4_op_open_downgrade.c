@@ -318,7 +318,7 @@ static nfsstat4 nfs4_do_open_downgrade_locked(struct nfs_argop4 *op,
 				continue;
 
 			if (dstate->state_data.deleg.sd_state == DELEG_GRANTED)
-				state_deleg_revoke(obj, dstate);
+				state_deleg_revoke(obj, dstate, false);
 			else if (dstate->state_data.deleg.sd_state ==
 				 DELEG_RECALL_WIP)
 				(void)release_lease_lock(obj, dstate);
