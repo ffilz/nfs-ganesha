@@ -85,6 +85,11 @@ static void initial_cb_null_call(struct fridgethr_context *ctx)
 		LogInfo(COMPONENT_SESSIONS,
 			"initial_cb_null: CB_NULL succeeded for client (%p)",
 			cl);
+		/* Callback path just proved alive: clear any stale
+		 * cb_chan_down from an earlier failed callback on this
+		 * clientid (NFSv4.1 has no SETCLIENTID_CONFIRM to do it).
+		 */
+		set_cb_chan_down(cl, false);
 	} else {
 		LogWarn(COMPONENT_SESSIONS,
 			"initial_cb_null: CB_NULL failed for client (%p) rc=%d",

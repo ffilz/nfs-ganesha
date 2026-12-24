@@ -147,5 +147,6 @@ int nfs_rpc_cb_single(nfs_client_id_t *clientid, nfs_cb_argop4 *op,
 		      void (*completion)(rpc_call_t *), void *completion_arg);
 void nfs41_release_single(rpc_call_t *call);
 enum clnt_stat nfs_test_cb_chan(nfs_client_id_t *);
+void nfs_schedule_cb_chan_probe(nfs_client_id_t *clientid);
 
 #endif /* !NFS_RPC_CALLBACK_H */

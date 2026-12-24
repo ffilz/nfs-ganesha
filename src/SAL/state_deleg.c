@@ -412,10 +412,15 @@ bool should_we_grant_deleg(struct state_hdl *ostate, nfs_client_id_t *client,
 			*prerecall = true;
 			return true;
 		default:
-			LogFullDebug(
+			LogWarnLimited(
 				COMPONENT_STATE,
 				"Not granting delegation: callback channel down and claim=%u is not reclaim-compatible",
 				(unsigned int)claim);
+			/* NFSv4.1 has no SETCLIENTID_CONFIRM to clear the
+			 * down flag: schedule an async CB_NULL probe so the
+			 * client recovers once its callback path is back.
+			 */
+			nfs_schedule_cb_chan_probe(client);
 			resok->delegation.open_delegation4_u.od_whynone.ond_why =
 				WND4_RESOURCE;
 			return false;

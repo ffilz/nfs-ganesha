@@ -59,6 +59,7 @@
 #endif /* _HAVE_GSSAPI */
 #include "sal_data.h"
 #include "sal_functions.h"
+#include "fridgethr.h"
 #include <misc/timespec.h>
 
 const struct __netid_nc_table netid_nc_table[9] = {
@@ -716,11 +717,13 @@ static void rpc_cb_null_cc_free(struct clnt_req *cc, size_t size,
  * @param[in] chan    Channel on which to call
  * @param[in] timeout The timeout for client call
  * @param[in] locked  True if the channel is already locked
+ * @param[in] destroy_on_fail True to tear down the channel on a failed call
  *
  * @return Client status.
  */
 
-static enum clnt_stat rpc_cb_null(rpc_call_channel_t *chan, bool locked)
+static enum clnt_stat rpc_cb_null(rpc_call_channel_t *chan, bool locked,
+				  bool destroy_on_fail)
 {
 	struct clnt_req *cc;
 	enum clnt_stat stat;
@@ -746,8 +749,9 @@ static enum clnt_stat rpc_cb_null(rpc_call_channel_t *chan, bool locked)
 	clnt_req_release(cc);
 
 	/* If a call fails, we have to assume path down, or equally fatal
-	 * error.  We may need back-off. */
-	if (stat != RPC_SUCCESS)
+	 * error.  We may need back-off.  Callers that only probe the
+	 * channel keep it intact on failure. */
+	if (stat != RPC_SUCCESS && destroy_on_fail)
 		nfs_rpc_destroy_chan_no_lock(chan);
 
 unlock:
@@ -1440,10 +1444,15 @@ void nfs41_release_single(rpc_call_t *call)
 
 /**
  * @brief test the state of callback channel for a clientid using NULL.
+ *
+ * @param[in] clientid        Client to probe
+ * @param[in] destroy_on_fail True to tear down the channel on failure
+ *
  * @return  enum clnt_stat
  */
 
-enum clnt_stat nfs_test_cb_chan(nfs_client_id_t *clientid)
+static enum clnt_stat test_cb_chan(nfs_client_id_t *clientid,
+				   bool destroy_on_fail)
 {
 	rpc_call_channel_t *chan;
 	enum clnt_stat stat;
@@ -1470,7 +1479,7 @@ enum clnt_stat nfs_test_cb_chan(nfs_client_id_t *clientid)
 		}
 
 		/* try the CB_NULL proc -- inline here, should be ok-ish */
-		stat = rpc_cb_null(chan, false);
+		stat = rpc_cb_null(chan, false, destroy_on_fail);
 		LogDebug(COMPONENT_NFS_CB,
 			 "rpc_cb_null on client %p returns %d", clientid, stat);
 
@@ -1479,6 +1488,93 @@ enum clnt_stat nfs_test_cb_chan(nfs_client_id_t *clientid)
 	} while (stat == RPC_INTR && retries-- > 0);
 
 	return stat;
+}
+
+enum clnt_stat nfs_test_cb_chan(nfs_client_id_t *clientid)
+{
+	return test_cb_chan(clientid, true);
+}
+
+/* Minimum interval between async callback-channel probes per clientid */
+#define CB_CHAN_PROBE_INTERVAL 30
+
+/**
+ * @brief Worker: probe the callback channel of a v4.1 clientid
+ *
+ * On success clear cb_chan_down so subsequent opens can be granted
+ * delegations again.  The channel is kept intact on failure: a failed
+ * probe must not tear down a session backchannel that may still be
+ * needed for delegations already granted to this client.
+ */
+
+static void cb_chan_probe_call(struct fridgethr_context *ctx)
+{
+	nfs_client_id_t *cl = (nfs_client_id_t *)ctx->arg;
+	enum clnt_stat st;
+
+	if (cl == NULL)
+		return;
+
+	st = test_cb_chan(cl, false);
+
+	if (st == RPC_SUCCESS) {
+		if (get_cb_chan_down(cl)) {
+			LogEvent(COMPONENT_NFS_CB,
+				 "CB_NULL probe succeeded for clientid 0x%" PRIx64
+				 ", clearing callback channel down",
+				 cl->cid_clientid);
+		}
+		set_cb_chan_down(cl, false);
+	} else {
+		LogDebug(COMPONENT_NFS_CB,
+			 "CB_NULL probe failed for clientid 0x%" PRIx64
+			 " rc=%d", cl->cid_clientid, st);
+	}
+
+	dec_client_id_ref(cl);
+}
+
+/**
+ * @brief Schedule an asynchronous callback-channel liveness probe
+ *
+ * NFSv4.1 clients never send SETCLIENTID_CONFIRM, the only operation
+ * that clears cb_chan_down.  Once a callback failure sets the flag,
+ * new delegations are refused forever, even after the client's
+ * callback path becomes reachable again.  Called from the delegation
+ * gate (with the state lock held), this schedules a CB_NULL probe on
+ * the general fridge thread so the open path is not blocked.  A
+ * successful probe clears the flag; probes are rate-limited per
+ * clientid by CB_CHAN_PROBE_INTERVAL.
+ *
+ * @param[in] clientid Client to probe (NFSv4.1 only)
+ */
+
+void nfs_schedule_cb_chan_probe(nfs_client_id_t *clientid)
+{
+	int64_t now, last;
+
+	if (clientid == NULL || clientid->cid_minorversion == 0)
+		return;
+
+	now = (int64_t)time(NULL);
+	last = atomic_fetch_int64_t(&clientid->cid_cb_probe_last);
+	if (now >= last && now - last < CB_CHAN_PROBE_INTERVAL)
+		return;
+
+	/* Only one thread claims the probe slot per interval. */
+	if (!__atomic_compare_exchange_n(&clientid->cid_cb_probe_last,
+					 &last, now, false,
+					 __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+		return;
+
+	inc_client_id_ref(clientid);
+	if (fridgethr_submit(general_fridge, cb_chan_probe_call,
+			     clientid) != 0) {
+		LogWarn(COMPONENT_NFS_CB,
+			"Unable to schedule CB_NULL probe for clientid 0x%" PRIx64,
+			clientid->cid_clientid);
+		dec_client_id_ref(clientid);
+	}
 }
 
 static int nfs_rpc_v40_single(nfs_client_id_t *clientid, nfs_cb_argop4 *op,
