@@ -1108,9 +1108,14 @@ bool nfs_client_id_expire(nfs_client_id_t *clientid, bool make_stale,
 	    nfs_param.nfsv4_param.expired_client_threshold) {
 		/* Judging the amount of states the client owns.
 		 * If it has large number of opened files, we may not want
-		 * to hold the memory for a client that has gone away. */
+		 * to hold the memory for a client that has gone away.
+		 * A client still holding a delegation blocks conflicting
+		 * operations on its files, so it must not wait in the
+		 * delayed-cleanup list: expire it immediately and let the
+		 * sweep force-reclaim the delegations. */
 		if (atomic_fetch_uint32_t(&clientid->cid_open_state_counter) <
-		    nfs_param.nfsv4_param.max_open_files_for_expired_client) {
+		    nfs_param.nfsv4_param.max_open_files_for_expired_client &&
+		    clientid->curr_deleg_grants == 0) {
 			/* We have an expired client to be added to list */
 			atomic_inc_uint32_t(&num_of_curr_expired_clients);
 
