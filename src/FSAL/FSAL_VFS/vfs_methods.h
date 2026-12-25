@@ -58,6 +58,7 @@ struct vfs_fsal_module {
 	bool notify_local_changes;
 	bool odirect;
 	bool odirect_write_fallback;
+	bool odirect_read_fallback;
 };
 
 /*

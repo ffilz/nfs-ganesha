@@ -111,6 +111,8 @@ static struct config_item vfs_params[] = {
 	CONF_ITEM_BOOL("ODirect", false, vfs_fsal_module, odirect),
 	CONF_ITEM_BOOL("ODirectWriteFallback", false, vfs_fsal_module,
 		       odirect_write_fallback),
+	CONF_ITEM_BOOL("ODirectReadFallback", false, vfs_fsal_module,
+		       odirect_read_fallback),
 #endif
 	CONF_ITEM_BOOL("named_attr", false, vfs_fsal_module,
 		       module.fs_info.named_attr),

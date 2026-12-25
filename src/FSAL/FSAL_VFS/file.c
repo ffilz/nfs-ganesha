@@ -1355,6 +1355,24 @@ success:
 	return status;
 }
 
+/* Keep the cached OFD and its flags unchanged while fsal_start_io pins it.
+ * Reopening /proc/self/fd also works after unlink. Call before switching to
+ * the client's credentials, just like the original handle open. Only the
+ * access mode is carried over: Ganesha opens data descriptors without
+ * O_SYNC/O_DSYNC/O_APPEND, COPY syncs via an explicit fsync, and every I/O
+ * path uses explicit offsets.
+ */
+static int vfs_buffered_fd(int fd)
+{
+	int flags = fcntl(fd, F_GETFL);
+	char path[64];
+
+	if (flags < 0 || !(flags & O_DIRECT))
+		return flags < 0 ? -1 : fd;
+	snprintf(path, sizeof(path), "/proc/self/fd/%d", fd);
+	return open(path, (flags & O_ACCMODE) | O_CLOEXEC);
+}
+
 struct vfs_io {
 	struct iovec *iov;
 	int count;
@@ -1440,14 +1458,15 @@ static int vfs_prepare_io(struct fsal_obj_handle *obj_hdl, int fd,
 			io->count = 1;
 			return 0;
 		}
-		if (write && module->odirect_write_fallback) {
-			char path[64];
+		if ((write && module->odirect_write_fallback) ||
+		    (!write && module->odirect_read_fallback)) {
+			int b_fd = vfs_buffered_fd(fd);
 
-			/* Keep the pinned direct descriptor unchanged. */
-			snprintf(path, sizeof(path), "/proc/self/fd/%d", fd);
-			io->buffered_fd =
-				open(path, (flags & O_ACCMODE) | O_CLOEXEC);
-			return io->buffered_fd < 0 ? errno : 0;
+			if (b_fd < 0)
+				return errno;
+			if (b_fd != fd)
+				io->buffered_fd = b_fd;
+			return 0;
 		}
 		return EINVAL;
 	}
@@ -1487,8 +1506,10 @@ void vfs_read2(struct fsal_obj_handle *obj_hdl, bool bypass,
 	struct vfs_io io = { 0 };
 	int rc;
 	fsal_status_t status = { 0, 0 }, status2;
+	int fd;
 	struct vfs_fd *my_fd;
 	struct vfs_fd temp_fd = { FSAL_FD_INIT, -1 };
+	struct fsal_fd buffered_fsal_fd = FSAL_FD_INIT;
 	struct fsal_fd *out_fd;
 	struct vfs_fsal_obj_handle *myself;
 
@@ -1531,7 +1552,12 @@ void vfs_read2(struct fsal_obj_handle *obj_hdl, bool bypass,
 		status = posix2fsal_status(rc);
 		goto out;
 	}
-	nb_read = preadv(my_fd->fd, io.iov, io.count, read_arg->offset);
+
+	if (io.buffered_fd >= 0)
+		insert_fd_lru(&buffered_fsal_fd);
+
+	fd = io.buffered_fd >= 0 ? io.buffered_fd : my_fd->fd;
+	nb_read = preadv(fd, io.iov, io.count, read_arg->offset);
 
 	if (read_arg->offset == -1 || nb_read == -1) {
 		status = posix2fsal_status(errno);
@@ -1557,6 +1583,12 @@ void vfs_read2(struct fsal_obj_handle *obj_hdl, bool bypass,
 
 out:
 	vfs_release_io(&io);
+
+	if (io.buffered_fd >= 0) {
+		if (close(io.buffered_fd) < 0 && !FSAL_IS_ERROR(status))
+			status = posix2fsal_status(errno);
+		remove_fd_lru(&buffered_fsal_fd);
+	}
 
 	status2 = fsal_complete_io(obj_hdl, out_fd);
 
@@ -2674,6 +2706,10 @@ fsal_status_t vfs_copy_file_range(struct fsal_obj_handle *src_hdl,
 	struct fsal_fd *src_out_fd, *dst_out_fd;
 	struct vfs_fd *src_my_fd, *dst_my_fd;
 	int src_fd, dst_fd;
+	int src_buffered_fd = -1;
+	int dst_buffered_fd = -1;
+	struct fsal_fd src_buffered_fsal_fd = FSAL_FD_INIT;
+	struct fsal_fd dst_buffered_fsal_fd = FSAL_FD_INIT;
 	uint64_t bytes_copied = 0;
 	uint64_t remaining = len;
 	off_t s_off = (off_t)src_off;
@@ -2683,15 +2719,10 @@ fsal_status_t vfs_copy_file_range(struct fsal_obj_handle *src_hdl,
 	fsal_status_t fallback_st = { ERR_FSAL_NO_ERROR, 0 };
 	bool did_fallback = false;
 	int cfr_errno = 0;
+	int fsync_errno = 0;
 
 	struct vfs_fsal_module *module =
 		container_of(src_hdl->fsal, struct vfs_fsal_module, module);
-
-	/* Kernel COPY and its userspace fallback can populate page cache. */
-	if (module->odirect) {
-		*copied = 0;
-		return fsalstat(ERR_FSAL_NOTSUPP, EOPNOTSUPP);
-	}
 
 	/* Copying into a named attribute is not supported */
 	if (vfs_is_attr_obj(dst_hdl))
@@ -2726,6 +2757,30 @@ fsal_status_t vfs_copy_file_range(struct fsal_obj_handle *src_hdl,
 	dst_my_fd = container_of(dst_out_fd, struct vfs_fd, fsal_fd);
 	src_fd = src_my_fd->fd;
 	dst_fd = dst_my_fd->fd;
+
+	/* O_DIRECT descriptors may reject copy_file_range(2) and would inherit
+	 * direct-I/O alignment restrictions, including a short tail at EOF. Keep
+	 * the pinned data descriptors unchanged and copy through separate
+	 * buffered OFDs. Like kernel COPY, this can populate page cache.
+	 */
+	if (module->odirect) {
+		src_buffered_fd = vfs_buffered_fd(src_fd);
+		if (src_buffered_fd < 0) {
+			status = posix2fsal_status(errno);
+			goto out_dst;
+		}
+		if (src_buffered_fd != src_my_fd->fd)
+			insert_fd_lru(&src_buffered_fsal_fd);
+		dst_buffered_fd = vfs_buffered_fd(dst_fd);
+		if (dst_buffered_fd < 0) {
+			status = posix2fsal_status(errno);
+			goto out_dst;
+		}
+		if (dst_buffered_fd != dst_my_fd->fd)
+			insert_fd_lru(&dst_buffered_fsal_fd);
+		src_fd = src_buffered_fd;
+		dst_fd = dst_buffered_fd;
+	}
 
 	LogFullDebug(COMPONENT_NFS_V4,
 		     "COPY trying CFR src_fd=%d dst_fd=%d src_off=%" PRIu64
@@ -2768,9 +2823,10 @@ fsal_status_t vfs_copy_file_range(struct fsal_obj_handle *src_hdl,
 		remaining -= rc;
 	}
 
-	if (!did_fallback && cfr_errno == 0) {
-		fsync(dst_fd);
+	if (!did_fallback) {
 		*copied = bytes_copied;
+		if (bytes_copied > 0 && fsync(dst_fd) < 0)
+			fsync_errno = errno;
 	}
 
 	vfs_restore_ganesha_credentials(dst_hdl->fsal);
@@ -2793,12 +2849,28 @@ fsal_status_t vfs_copy_file_range(struct fsal_obj_handle *src_hdl,
 			"COPY CFR(2) errno=%d (%s) %" PRIu64 " bytes",
 			cfr_errno, strerror(cfr_errno), bytes_copied);
 		status = posix2fsal_status(cfr_errno);
+	} else if (fsync_errno != 0) {
+		LogWarn(COMPONENT_NFS_V4,
+			"COPY CFR(2) fsync dst errno=%d (%s) %" PRIu64 " bytes",
+			fsync_errno, strerror(fsync_errno), bytes_copied);
+		status = posix2fsal_status(fsync_errno);
 	} else {
 		LogFullDebug(COMPONENT_NFS_V4, "COPY CFR(2) OK copied=%" PRIu64,
 			     bytes_copied);
 	}
 
 out_dst:
+	if (src_buffered_fd >= 0 && src_buffered_fd != src_my_fd->fd) {
+		if (close(src_buffered_fd) < 0 && !FSAL_IS_ERROR(status))
+			status = posix2fsal_status(errno);
+		remove_fd_lru(&src_buffered_fsal_fd);
+	}
+	if (dst_buffered_fd >= 0 && dst_buffered_fd != dst_my_fd->fd) {
+		if (close(dst_buffered_fd) < 0 && !FSAL_IS_ERROR(status))
+			status = posix2fsal_status(errno);
+		remove_fd_lru(&dst_buffered_fsal_fd);
+	}
+
 	status2 = fsal_complete_io(dst_hdl, dst_out_fd);
 	LogFullDebug(COMPONENT_FSAL, "fsal_complete_io dst returned %s",
 		     fsal_err_txt(status2));

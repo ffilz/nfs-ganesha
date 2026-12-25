@@ -61,6 +61,13 @@ VFS {}
     Aligned writes and all reads keep their current behavior. This option is
     read at module initialization.
 
+**ODirectReadFallback(bool, default false)**
+    Linux only. When ODirect is enabled and alignment is known, use buffered I/O
+    for reads with unaligned file offsets or lengths. Ganesha opens a separate
+    buffered descriptor through /proc/self/fd before issuing the read.
+    Aligned reads keep their O_DIRECT behavior. This option is read at
+    module initialization.
+
 **link_support(bool, default true)**
 
 **symlink_support(bool, default true)**
