@@ -9637,6 +9637,8 @@ static inline bool xdr_ff_layout4(XDR *xdrs, ff_layout4 *objp)
 		return false;
 	if (!xdr_ff_flags(xdrs, &objp->ffl_flags))
 		return false;
+	if (!xdr_uint32_t(xdrs, &objp->ffl_stats_collect_hint))
+		return false;
 	return true;
 }
 
